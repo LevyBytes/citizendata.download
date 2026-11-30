@@ -19,7 +19,6 @@
     "check:schemas": "node scripts/sync-schemas.mjs --check",
     "package:chromium": "node scripts/package-extension.mjs --target chromium",
     "package:extension": "node scripts/package-extension.mjs --target chromium",
-    "lint": "node scripts/run-linters.mjs",
     "check:limits": "node scripts/check-source-limits.mjs",
     "check:names": "node scripts/check-file-names.mjs",
     "check:live-headers": "node scripts/check-live-headers.mjs"

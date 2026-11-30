@@ -54,6 +54,10 @@
     mediaStatusPage: null,
     mediaStatusCheckedAt: null,
     continuePartial: false,
+    // How the inventory is shown: "list", the table, or "cards".
+    inventoryLayout: "list",
+    // In card view, whether the selected record's card is open.
+    inventoryCardOpen: false,
     statusPollTimer: null,
     // The ordered renderer's view (§11.2).
     view: { revision: -1, pollSequence: 0, appliedPoll: 0, announcementKey: null, presentation: null, mediaLogSequence: 0, noticeRunId: null, noticeKeys: new Set() }
@@ -125,6 +129,12 @@
     dialogMessage: byId("dialogMessage"),
     toast: byId("statusToast"),
     rows: byId("inventoryRows"),
+    cards: byId("inventoryCards"),
+    inventoryPanel: byId("inventoryPanel"),
+    inventoryTable: document.querySelector(".table-shell table"),
+    layoutButton: byId("inventoryLayoutButton"),
+    layoutIcon: byId("inventoryLayoutIcon"),
+    layoutLabel: byId("inventoryLayoutLabel"),
     emptyState: byId("emptyState"),
     resultCount: byId("resultCount"),
     caption: byId("inventoryCaption"),
@@ -927,8 +937,22 @@
     return record.createdDateRaw ?? record.reclaimDateRaw ?? "Unavailable";
   }
 
+  // RSI gives each paint inside a record the kind "Skin".
+  const isPaint = (item) => /^skin$/iu.test(String(item?.kind ?? "").trim());
+
+  // The Paints filter shows every record that holds a paint.
+  function holdsPaint(record) {
+    return Model.asArray(record?.items).some(isPaint);
+  }
+
+  // A record that holds paints and nothing else is a paint, whatever category its title gave it.
+  function inventoryCategory(record) {
+    const items = Model.asArray(record?.items);
+    return items.length > 0 && items.every(isPaint) ? "paint" : record?.category;
+  }
+
   function categoryLabel(category) {
-    const labels = { gamePackage: "Game package", standaloneShip: "Standalone ship", shipUpgrade: "Ship upgrade", reward: "Reward", hangarItem: "Hangar item", armor: "Armor", weapon: "Weapon", other: "Other", unknown: "Unknown" };
+    const labels = { gamePackage: "Game package", standaloneShip: "Standalone ship", shipUpgrade: "Ship upgrade", reward: "Reward", hangarItem: "Hangar item", armor: "Armor", weapon: "Weapon", paint: "Paint", other: "Other", unknown: "Unknown" };
     return Object.hasOwn(labels, category) ? labels[category] : "Unclassified";
   }
 
@@ -953,7 +977,7 @@
 
   function inventorySortValue(record, key) {
     if (key === "record") return record.title ?? "Untitled record";
-    if (key === "category") return categoryLabel(record.category);
+    if (key === "category") return categoryLabel(inventoryCategory(record));
     if (key === "media") return Model.inventoryMediaEntries(record).length;
     if (key === "date") {
       const time = Date.parse(recordDate(record));
@@ -1011,7 +1035,7 @@
   function visibleInventory() {
     const query = refs.search.value.trim().toLocaleLowerCase();
     return inventoryRecords().filter((record) => {
-      const groupMatch = state.activeGroup === "all" || record.category === state.activeGroup;
+      const groupMatch = state.activeGroup === "all" || (state.activeGroup === "paint" ? holdsPaint(record) : inventoryCategory(record) === state.activeGroup);
       const queryMatch = !query || Model.inventorySearchText(record).includes(query) || stateLabel(record).toLocaleLowerCase().includes(query);
       return groupMatch && queryMatch;
     }).sort(compareInventoryRecords);
@@ -1282,6 +1306,7 @@
     if (announce && record) refs.inspectorAnnouncement.textContent = `Showing details for ${record.title ?? "untitled record"}.`;
     renderWikiLink(record);
     for (const row of refs.rows.querySelectorAll("tr")) row.classList.toggle("selected", row.dataset.recordKey === state.activeRecordKey);
+    for (const card of refs.cards.querySelectorAll("li")) card.classList.toggle("selected", card.dataset.recordKey === state.activeRecordKey);
     inspector.ccu.hidden = !Model.asArray(pledgeDetails(record).ccuHistory).length;
     inspector.ccu.onclick = record ? () => showCcuHistory(record, inspector.ccu) : null;
     inspector.ccu.setAttribute("aria-label", `View CCU history for ${record?.title ?? "pledge"}`);
@@ -1296,7 +1321,7 @@
       inspector.sourcePending.hidden = false;
       return;
     }
-    inspector.group.textContent = categoryLabel(record.category).toUpperCase();
+    inspector.group.textContent = categoryLabel(inventoryCategory(record)).toUpperCase();
     inspector.title.textContent = record.title ?? "Untitled record";
     inspector.subtitle.textContent = record.containsSummary ?? "No contained-item summary in the loaded document.";
     const shown = withBuybackDetail(record);
@@ -1343,6 +1368,123 @@
     if (focusInspector) inspector.panel.focus({ preventScroll: true });
   }
 
+  // The record's picture for a row or a card: its lead image from the open images, or else its category's icon. A CCU
+  // shows the ship it leads to. The pictures of the page shown are loaded from the open images, first record first and
+  // behind the selected record's own images; each one is put in place when it is ready.
+  function inventoryThumbnail(record, index, frameClass, imageClass) {
+    const icon = element("span", frameClass);
+    const iconGlyph = element("span", `rsi-icon ${record.category === "gamePackage" ? "icon-game-package" : "icon-ship"}`);
+    iconGlyph.setAttribute("aria-hidden", "true");
+    const thumbnail = element("img", imageClass);
+    thumbnail.hidden = true;
+    const leadIndex = Model.inventoryLeadMediaIndex(record);
+    const thumbnailReference = leadIndex > 0 ? Model.inventoryMediaEntries(record)[leadIndex].reference : imageReference(record, ["upgrade-destination"]) ?? imageReference(record, ["thumbnail", "hero", "primary"]);
+    const thumbnailAlt = record.title ?? "Account record image";
+    const localThumbnailVisible = renderLocalImage(thumbnail, iconGlyph, thumbnailReference, thumbnailAlt, { priority: null });
+    icon.append(thumbnail, iconGlyph);
+    if (localThumbnailVisible) icon.classList.add("has-image");
+    else if (state.loadedMediaPackage && thumbnailReference?.imageKey) {
+      void loadMediaReference(thumbnailReference, 5 - index / 1000, true).then((ready) => {
+        if (ready && thumbnail.isConnected && renderLocalImage(thumbnail, iconGlyph, thumbnailReference, thumbnailAlt, { priority: null })) icon.classList.add("has-image");
+      });
+    }
+    return icon;
+  }
+
+  // The Media control of a row or a card: a button that opens the record's images, or "No images".
+  function inventoryMediaControl(record) {
+    const mediaEntries = Model.inventoryMediaEntries(record);
+    if (!mediaEntries.length) return element("span", "media-label", "No images");
+    const mediaButton = element("button", "media-label media-gallery-trigger", mediaCountLabel(mediaEntries.length));
+    mediaButton.type = "button";
+    mediaButton.setAttribute("aria-haspopup", "dialog");
+    mediaButton.setAttribute("aria-controls", "mediaGalleryDialog");
+    mediaButton.setAttribute("aria-label", `Open ${mediaCountLabel(mediaEntries.length)} for ${record.title ?? "this record"}`);
+    mediaButton.addEventListener("click", () => openMediaGallery(record, mediaButton, Model.inventoryLeadMediaIndex(record)));
+    return mediaButton;
+  }
+
+  // One record as a card: its picture, with its title over the foot of it. Choosing the card opens it: the record's
+  // details, the ones the list shows beside it, open in a panel under the card's row. Choosing the card again, Close,
+  // or Escape closes it.
+  function inventoryCard(record, index) {
+    const card = element("li", "inventory-card");
+    card.dataset.recordKey = record.recordKey;
+    const button = element("button", "inventory-card-select");
+    button.type = "button";
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-controls", "recordInspector");
+    button.append(inventoryThumbnail(record, index, "inventory-card-art", "inventory-card-image"), element("span", "inventory-card-title", record.title ?? "Untitled record"));
+    button.addEventListener("click", () => {
+      const open = !(state.inventoryCardOpen && state.activeRecordKey === record.recordKey);
+      state.inventoryCardOpen = open;
+      selectRecord(record, false, open);
+      placeCardDetail(open ? record.recordKey : null);
+      if (!open) return;
+      inventoryCardDetail.scrollIntoView({ block: "nearest" });
+      inspector.panel.focus({ preventScroll: true });
+    });
+    card.append(button);
+    if (isRemoved(record)) {
+      card.classList.add("record-ghost");
+      card.append(element("div", "record-warning", stateLabel(record)));
+    }
+    return card;
+  }
+
+  // The open card's panel, with its Close button. It holds the record inspector, moved from beside the list.
+  const inventoryCardDetail = element("li", "inventory-card-detail");
+  const inventoryCardClose = element("button", "text-button inventory-card-close", "Close");
+  inventoryCardClose.type = "button";
+  const inventoryCardDetailBar = element("div", "inventory-card-detail-bar");
+  inventoryCardDetailBar.append(inventoryCardClose);
+  inventoryCardDetail.append(inventoryCardDetailBar);
+
+  // The inspector in its own place, beside or under the list.
+  function parkInspector(hidden) {
+    if (inspector.panel.parentElement !== refs.inventoryPanel) refs.inventoryPanel.append(inspector.panel);
+    inspector.panel.hidden = hidden;
+  }
+
+  // Puts the open card's panel after the last card of that card's row, pointing at the card, with the inspector in it.
+  // With no open card, the panel is taken away and the inspector hidden in its own place.
+  function placeCardDetail(key) {
+    const cards = [...refs.cards.querySelectorAll(".inventory-card")];
+    const open = key === null ? null : cards.find((card) => card.dataset.recordKey === key) ?? null;
+    for (const card of cards) {
+      card.classList.toggle("expanded", card === open);
+      card.querySelector(".inventory-card-select").setAttribute("aria-expanded", String(card === open));
+    }
+    if (!open) {
+      inventoryCardDetail.remove();
+      parkInspector(true);
+      return;
+    }
+    const columns = window.getComputedStyle(refs.cards).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
+    const rowEnd = cards[Math.min(cards.length - 1, (Math.floor(cards.indexOf(open) / columns) + 1) * columns - 1)];
+    if (inventoryCardDetail.previousElementSibling !== rowEnd) rowEnd.after(inventoryCardDetail);
+    if (inspector.panel.parentElement !== inventoryCardDetail) inventoryCardDetail.append(inspector.panel);
+    inspector.panel.hidden = false;
+    const cardBox = open.getBoundingClientRect();
+    inventoryCardDetail.style.setProperty("--pointer-left", `${cardBox.left - inventoryCardDetail.getBoundingClientRect().left + cardBox.width / 2}px`);
+  }
+
+  function closeInventoryCard() {
+    const key = state.activeRecordKey;
+    state.inventoryCardOpen = false;
+    placeCardDetail(null);
+    [...refs.cards.children].find((card) => card.dataset.recordKey === key)?.querySelector(".inventory-card-select")?.focus();
+  }
+
+  // The view button names the view it switches to.
+  function renderInventoryLayoutButton() {
+    const cards = state.inventoryLayout === "cards";
+    refs.layoutLabel.textContent = cards ? "List view" : "Card view";
+    refs.layoutButton.title = cards ? "Show the records as a list" : "Show the records as cards";
+    refs.layoutIcon.classList.toggle("icon-grid", !cards);
+    refs.layoutIcon.classList.toggle("icon-list", cards);
+  }
+
   // Search and category filters run over the whole dataset first; only the matching records are paged.
   function renderInventory() {
     text("inventoryValueHeading", inventoryValueHeading());
@@ -1351,7 +1493,14 @@
     const page = Model.paginate(visible, state.inventoryPage, INVENTORY_PAGE_SIZE);
     state.inventoryPage = page.page;
     refs.rows.replaceChildren();
-    for (const [rowIndex, record] of page.items.entries()) {
+    const cards = state.inventoryLayout === "cards";
+    refs.inventoryPanel.classList.toggle("cards-layout", cards);
+    parkInspector(cards);
+    refs.cards.replaceChildren();
+    refs.cards.hidden = !cards;
+    refs.inventoryTable.hidden = cards;
+    if (cards) for (const [index, record] of page.items.entries()) refs.cards.append(inventoryCard(record, index));
+    else for (const [rowIndex, record] of page.items.entries()) {
       const row = element("tr");
       row.dataset.recordKey = record.recordKey;
       const removed = isRemoved(record);
@@ -1359,27 +1508,9 @@
       const recordCell = element("td");
       const button = element("button", "record-button");
       button.type = "button";
-      const icon = element("span", "row-icon");
-      const iconGlyph = element("span", `rsi-icon ${record.category === "gamePackage" ? "icon-game-package" : "icon-ship"}`);
-      iconGlyph.setAttribute("aria-hidden", "true");
-      const thumbnail = element("img", "row-thumbnail");
-      thumbnail.hidden = true;
-      // A CCU shows the ship it leads to.
-      const leadIndex = Model.inventoryLeadMediaIndex(record);
-      const thumbnailReference = leadIndex > 0 ? Model.inventoryMediaEntries(record)[leadIndex].reference : imageReference(record, ["upgrade-destination"]) ?? imageReference(record, ["thumbnail", "hero", "primary"]);
-      const thumbnailAlt = record.title ?? "Account record image";
-      const localThumbnailVisible = renderLocalImage(thumbnail, iconGlyph, thumbnailReference, thumbnailAlt, { priority: null });
-      icon.append(thumbnail, iconGlyph);
-      if (localThumbnailVisible) icon.classList.add("has-image");
-      // The thumbnails of the page shown are loaded from the open images, top row first and behind the selected
-      // record's own images. Each one is put into its row when it is ready.
-      else if (state.loadedMediaPackage && thumbnailReference?.imageKey) {
-        void loadMediaReference(thumbnailReference, 5 - rowIndex / 1000, true).then((ready) => {
-          if (ready && thumbnail.isConnected && renderLocalImage(thumbnail, iconGlyph, thumbnailReference, thumbnailAlt, { priority: null })) icon.classList.add("has-image");
-        });
-      }
+      const icon = inventoryThumbnail(record, rowIndex, "row-icon", "row-thumbnail");
       const labels = element("span");
-      labels.append(element("b", "", record.title ?? "Untitled record"), element("small", "", record.containsSummary ?? categoryLabel(record.category)));
+      labels.append(element("b", "", record.title ?? "Untitled record"), element("small", "", record.containsSummary ?? categoryLabel(inventoryCategory(record))));
       button.append(icon, labels);
       button.addEventListener("click", () => selectRecord(record, matchMedia("(max-width: 980px)").matches, true));
       const entry = element("div", "record-entry");
@@ -1387,23 +1518,12 @@
       if (Model.asArray(pledgeDetails(record).ccuHistory).length) entry.append(makeCcuButton(record));
       if (removed) recordCell.append(element("div", "record-warning", stateLabel(record)));
       recordCell.append(entry);
-      const categoryCell = element("td", "", categoryLabel(record.category));
+      const categoryCell = element("td", "", categoryLabel(inventoryCategory(record)));
       const valueCell = element("td", "inventory-value");
       valueCell.append(element("span", "inventory-amount", inventoryValueText(record)));
       const dateCell = element("td", "", recordDate(record));
       const mediaCell = element("td");
-      const mediaEntries = Model.inventoryMediaEntries(record);
-      if (mediaEntries.length) {
-        const mediaButton = element("button", "media-label media-gallery-trigger", mediaCountLabel(mediaEntries.length));
-        mediaButton.type = "button";
-        mediaButton.setAttribute("aria-haspopup", "dialog");
-        mediaButton.setAttribute("aria-controls", "mediaGalleryDialog");
-        mediaButton.setAttribute("aria-label", `Open ${mediaCountLabel(mediaEntries.length)} for ${record.title ?? "this record"}`);
-        mediaButton.addEventListener("click", () => openMediaGallery(record, mediaButton, Model.inventoryLeadMediaIndex(record)));
-        mediaCell.append(mediaButton);
-      } else {
-        mediaCell.append(element("span", "media-label", "No images"));
-      }
+      mediaCell.append(inventoryMediaControl(record));
       row.append(recordCell, categoryCell, valueCell, dateCell, mediaCell);
       row.setAttribute("role", "row");
       for (const [index, cell] of [...row.children].entries()) {
@@ -1429,7 +1549,9 @@
     refs.inventoryPrevious.disabled = page.page <= 1;
     refs.inventoryNext.disabled = page.page >= page.totalPages;
     const selected = page.items.find((record) => record.recordKey === state.activeRecordKey) ?? page.items[0] ?? null;
+    state.inventoryCardOpen = cards && state.inventoryCardOpen && selected?.recordKey === state.activeRecordKey;
     selectRecord(selected);
+    if (cards) placeCardDetail(state.inventoryCardOpen ? selected.recordKey : null);
   }
 
   function setInventoryPage(pageNumber) {
@@ -3881,6 +4003,23 @@
       renderInventory();
       refs.tableShell.scrollTop = 0;
     });
+    refs.layoutButton.addEventListener("click", () => {
+      state.inventoryLayout = state.inventoryLayout === "cards" ? "list" : "cards";
+      state.inventoryCardOpen = false;
+      renderInventoryLayoutButton();
+      renderInventory();
+      refs.tableShell.scrollTop = 0;
+    });
+    inventoryCardClose.addEventListener("click", closeInventoryCard);
+    inventoryCardDetail.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      closeInventoryCard();
+    });
+    // A new column count moves the open card's panel under the card's new row.
+    new ResizeObserver(() => {
+      if (state.inventoryLayout === "cards" && state.inventoryCardOpen) placeCardDetail(state.activeRecordKey);
+    }).observe(refs.cards);
     refs.filterButton.addEventListener("click", () => {
       refs.filterPanel.hidden = !refs.filterPanel.hidden;
       refs.filterButton.setAttribute("aria-expanded", String(!refs.filterPanel.hidden));

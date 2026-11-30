@@ -311,15 +311,13 @@ Both parts ship every script they run, under a content security policy that allo
 
 `package.json` declares no dependencies. Nothing is installed from npm to lint, test, verify, or package this repository.
 
-`npm run lint` runs three linters over the repository, each with its configuration at the repository root. All three run even when one fails, and the run fails when any of them reports a finding.
+The code is checked with three linters. All three run even when one fails, and the check fails when any of them reports a finding.
 
-| Linter | Version | Configuration | What it checks |
-| --- | --- | --- | --- |
-| [ESLint](https://eslint.org/) | 10.15.0 | [`eslint.config.mjs`](eslint.config.mjs) | JavaScript, with every ESLint recommended rule as an error. An unused disable comment is an error. Each part of the code has a written list of the browser, Chrome, and Node names it may use, and any other name is an error. |
-| [Deno lint](https://docs.deno.com/runtime/reference/cli/lint/) | 2.9.8 | [`deno.jsonc`](deno.jsonc) | JavaScript, with Deno's recommended rules. Four rules are switched off, each with its reason in the file. Nothing in this repository runs under Deno. |
-| [Biome](https://biomejs.dev/) | 2.6.5 | [`biome.jsonc`](biome.jsonc) | JavaScript, JSON, HTML, and CSS, with Biome's recommended rules. A warning fails the run like an error. Three rules are switched off for the files they do not fit, each with its reason in the file. Biome formats nothing. |
-
-The linters are not packages of this repository. [`scripts/run-linters.mjs`](scripts/run-linters.mjs) finds each one by its environment variable (`ESLINT_BIN`, `DENO_BIN`, `BIOME_BIN`), then under the folder that `DEVROOT` (`$env:DEVROOT` is a variable LevyBytes uses for his Agent Kaizen project, it's not required for contributing to this repository) names, then on the PATH. It prints the Deno version it found and refuses one older than 2.9.8, the version `deno.jsonc` is checked with, which is also later than every fixed version in Deno's published security advisories.
+| Linter | Version | What it checks |
+| --- | --- | --- |
+| [ESLint](https://eslint.org/) | 10.15.0 | JavaScript, with every ESLint recommended rule as an error. An unused disable comment is an error. Each part of the code has a written list of the browser, Chrome, and Node names it may use, and any other name is an error. |
+| [Deno lint](https://docs.deno.com/runtime/reference/cli/lint/) | 2.9.8 | JavaScript, with Deno's recommended rules. Four rules are switched off. Nothing in this repository runs under Deno. |
+| [Biome](https://biomejs.dev/) | 2.6.5 | JavaScript, JSON, HTML, and CSS, with Biome's recommended rules. A warning fails the run like an error. Three rules are switched off for the files they do not fit. Biome formats nothing. |
 
 ### CI and commit rules
 

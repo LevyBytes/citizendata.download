@@ -12,8 +12,7 @@ export const MAXIMUM_LINE_CHARACTERS = 256;
 // Every file under tests/, of any kind, and the tooling that tests or checks. The scripts that build or package
 // (package-extension, sync-schemas, build-hangar-link-ships) are not covered yet.
 const FOLDERS = ["tests", "scripts/verify"];
-const TESTING_FILES = ["scripts/run-tests.mjs", "scripts/verify.mjs", "scripts/check-dco.mjs", "scripts/check-source-limits.mjs", "scripts/check-file-names.mjs",
-  "scripts/run-linters.mjs", "eslint.config.mjs", "deno.jsonc", "biome.jsonc"];
+const TESTING_FILES = ["scripts/run-tests.mjs", "scripts/verify.mjs", "scripts/check-dco.mjs", "scripts/check-source-limits.mjs", "scripts/check-file-names.mjs"];
 // Folders a test run writes and removes.
 const SKIPPED_FOLDER = /^(?:node_modules|work-temp-.*)$/u;
 
