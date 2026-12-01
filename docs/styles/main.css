@@ -870,3 +870,11 @@ body[data-account-state="identity-only"] :is(.summary-strip, #subscriptions, #in
 .inventory-card-detail .record-inspector { border: 0; background: transparent; }
 @container card-detail (min-width: 720px) { .inventory-card-detail .record-inspector { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } .inventory-card-detail .inspector-art { border-right: 1px solid var(--line); border-bottom: 0; } }
 @media (forced-colors: active) { .inventory-card.expanded, .inventory-card-detail { outline: 3px solid Highlight; outline-offset: -3px; } }
+
+/* A coupon code in a title: blurred until it is clicked, then the code. In the inspector's title it is a button. */
+.coupon-code { cursor: pointer; white-space: nowrap; }
+button.coupon-code { min-width: 0; min-height: 0; padding: 0; border: 0; color: inherit; background: none; font: inherit; letter-spacing: inherit; text-align: inherit; }
+.coupon-code-mask { display: inline-block; letter-spacing: 0; }
+.coupon-code-mask::before { content: "XXXXXXXXXX"; color: var(--gold); font-family: Consolas, "Cascadia Mono", monospace; filter: blur(4px); }
+.coupon-code-value { color: var(--gold); font-family: Consolas, "Cascadia Mono", monospace; letter-spacing: .04em; text-decoration: underline dotted rgba(217, 184, 106, .7); text-underline-offset: 3px; }
+.coupon-code:hover .coupon-code-mask { filter: brightness(1.25); }

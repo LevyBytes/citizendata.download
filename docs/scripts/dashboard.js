@@ -423,12 +423,75 @@
     }
   }
 
+  // RSI writes a coupon's code into its title and into its image's text, after "Coupon:". In a title the code is a
+  // mask until it is clicked; in the inspector's title the mask is a button, so the keyboard reaches it too. Image text,
+  // screen reader labels and the wiki search leave it out. A hidden code is not in the page.
+  const COUPON_CODE = /(\bcoupon\b[^:\n]{0,40}:\s*)([A-Z0-9][A-Z0-9-]{3,})/iu;
+  const couponCodes = new Map();
+  const revealedCoupons = new Set();
+
+  function couponIn(text) {
+    const match = typeof text === "string" ? COUPON_CODE.exec(text) : null;
+    return match ? { start: match.index + match[1].length, end: match.index + match[0].length, code: match[2] } : null;
+  }
+
+  // The text with its coupon code replaced by `hidden`; with `hidden` empty, the code and its colon are left out.
+  function withoutCouponCode(text, hidden = "(code hidden)") {
+    const found = couponIn(text);
+    if (!found) return text;
+    const before = text.slice(0, found.start).replace(hidden ? /\s+$/u : /[\s:]+$/u, "");
+    return `${before}${hidden ? ` ${hidden}` : ""}${text.slice(found.end)}`;
+  }
+
+  // A record's title as nodes, its coupon code in a place that shows the mask or the code: a button where the title is
+  // not itself in a button or a clickable row (the inspector, the image gallery).
+  function couponText(record, text, asButton = false) {
+    const found = record ? couponIn(text) : null;
+    if (!found) return document.createTextNode(text);
+    couponCodes.set(record.recordKey, found.code);
+    const place = element(asButton ? "button" : "span", "coupon-code");
+    if (asButton) place.type = "button";
+    place.dataset.recordKey = record.recordKey;
+    renderCouponCode(place);
+    const fragment = document.createDocumentFragment();
+    fragment.append(text.slice(0, found.start), place, text.slice(found.end));
+    return fragment;
+  }
+
+  function couponLabel(tag, className, record) {
+    const label = element(tag, className);
+    label.append(couponText(record, record.title ?? "Untitled record"));
+    return label;
+  }
+
+  function renderCouponCode(place) {
+    const shown = revealedCoupons.has(place.dataset.recordKey);
+    place.dataset.revealed = String(shown);
+    place.title = shown ? "Hide coupon code" : "Show coupon code";
+    const button = place.tagName === "BUTTON";
+    if (shown) {
+      const value = element("span", "coupon-code-value", couponCodes.get(place.dataset.recordKey) ?? "");
+      place.replaceChildren(value, ...(button ? [element("span", "sr-only", " Hide coupon code")] : []));
+      return;
+    }
+    const mask = element("span", "coupon-code-mask");
+    mask.setAttribute("aria-hidden", "true");
+    place.replaceChildren(mask, element("span", "sr-only", button ? "Show coupon code" : "coupon code hidden"));
+  }
+
+  function toggleCoupon(key) {
+    if (!couponCodes.has(key)) return;
+    if (revealedCoupons.has(key)) revealedCoupons.delete(key);
+    else revealedCoupons.add(key);
+    for (const place of document.querySelectorAll(".coupon-code")) if (place.dataset.recordKey === key) renderCouponCode(place);
+  }
+
   function renderWikiLink(record) {
     inspector.wiki.replaceChildren();
     inspector.wiki.hidden = !record;
     if (!record) return;
     const article = state.source === "demo" ? globalThis.CITIZENDATA_DEMO_WIKI_ARTICLES?.[record.recordKey] : null;
-    const title = typeof record.title === "string" && record.title.trim() ? record.title.trim() : "Star Citizen";
+    const title = withoutCouponCode(typeof record.title === "string" && record.title.trim() ? record.title.trim() : "Star Citizen", "");
     const url = new URL("https://starcitizen.tools/Special:Search");
     url.searchParams.set("search", title);
     const link = element("a", "", article ? `About ${article.name}` : `Search wiki: ${title}`);
@@ -609,7 +672,7 @@
       return false;
     }
     image.src = path;
-    image.alt = reference?.altText ?? fallbackAlt;
+    image.alt = withoutCouponCode(reference?.altText ?? fallbackAlt);
     image.onerror = () => {
       image.hidden = true;
       if (fallback) fallback.hidden = false;
@@ -1148,7 +1211,7 @@
     const details = pledgeDetails(record);
     const steps = Model.asArray(details.ccuHistory);
     if (!steps.length) return;
-    text("ccuPledgeName", record.title ?? "Untitled pledge");
+    text("ccuPledgeName", withoutCouponCode(record.title ?? "Untitled pledge"));
     text("ccuBaseValue", priceText(details.baseValue));
     const list = byId("ccuSteps");
     list.replaceChildren();
@@ -1175,7 +1238,7 @@
   function makeCcuButton(record) {
     const button = element("button", "ccu-history-button");
     button.type = "button";
-    button.setAttribute("aria-label", `View CCU history for ${record.title}`);
+    button.setAttribute("aria-label", `View CCU history for ${withoutCouponCode(record.title)}`);
     button.setAttribute("aria-haspopup", "dialog");
     button.setAttribute("aria-controls", "ccuDialog");
     button.title = "CCU history";
@@ -1194,7 +1257,7 @@
     const button = element("button", "media-thumbnail");
     button.type = "button";
     button.classList.toggle("active", active);
-    button.setAttribute("aria-label", `View image ${index + 1}: ${entry.label}`);
+    button.setAttribute("aria-label", `View image ${index + 1}: ${withoutCouponCode(entry.label)}`);
     button.setAttribute("aria-pressed", String(active));
     const path = localMediaPath(entry.reference);
     const error = mediaErrorMessage(entry.reference);
@@ -1235,7 +1298,7 @@
     const progress = mediaLoadProgress(entries);
     const activeError = mediaErrorMessage(active.reference);
     inspector.galleryOpen.hidden = !localImageVisible;
-    inspector.galleryOpen.setAttribute("aria-label", `Open all ${mediaCountLabel(entries.length)} for ${record.title ?? "this record"}`);
+    inspector.galleryOpen.setAttribute("aria-label", `Open all ${mediaCountLabel(entries.length)} for ${withoutCouponCode(record.title ?? "this record")}`);
     inspector.galleryOpen.onclick = () => openMediaGallery(record, inspector.galleryOpen, inspectorMediaIndex);
     inspector.media.textContent = !state.loadedMediaPackage
       ? `${mediaCountLabel(entries.length).toUpperCase()} AVAILABLE`
@@ -1261,7 +1324,7 @@
       prioritizeMediaEntries(entries.filter((entry) => entry !== active), 1900);
     }
     const progress = mediaLoadProgress(entries);
-    refs.mediaGalleryTitle.textContent = mediaGalleryRecord.title ?? "Record images";
+    refs.mediaGalleryTitle.replaceChildren(couponText(mediaGalleryRecord, mediaGalleryRecord.title ?? "Record images", true));
     refs.mediaGalleryStatus.textContent = !entries.length
       ? "No images are recorded for this item."
       : !state.loadedMediaPackage
@@ -1277,9 +1340,9 @@
     refs.mediaGalleryPlaceholder.hidden = Boolean(path);
     if (path) {
       refs.mediaGalleryFull.href = path;
-      refs.mediaGalleryFull.setAttribute("aria-label", `Open ${active.label} full size in a new tab`);
+      refs.mediaGalleryFull.setAttribute("aria-label", `Open ${withoutCouponCode(active.label)} full size in a new tab`);
       refs.mediaGalleryImage.src = path;
-      refs.mediaGalleryImage.alt = active.label;
+      refs.mediaGalleryImage.alt = withoutCouponCode(active.label);
     } else {
       refs.mediaGalleryFull.removeAttribute("href");
       refs.mediaGalleryImage.removeAttribute("src");
@@ -1303,13 +1366,13 @@
     if (state.activeRecordKey !== (record?.recordKey ?? null)) inspectorMediaIndex = record ? Model.inventoryLeadMediaIndex(record) : 0;
     state.activeRecordKey = record?.recordKey ?? null;
     // One short line replaces a live region over the whole inspector, which re-read every field on each selection.
-    if (announce && record) refs.inspectorAnnouncement.textContent = `Showing details for ${record.title ?? "untitled record"}.`;
+    if (announce && record) refs.inspectorAnnouncement.textContent = `Showing details for ${withoutCouponCode(record.title ?? "untitled record")}.`;
     renderWikiLink(record);
     for (const row of refs.rows.querySelectorAll("tr")) row.classList.toggle("selected", row.dataset.recordKey === state.activeRecordKey);
     for (const card of refs.cards.querySelectorAll("li")) card.classList.toggle("selected", card.dataset.recordKey === state.activeRecordKey);
     inspector.ccu.hidden = !Model.asArray(pledgeDetails(record).ccuHistory).length;
     inspector.ccu.onclick = record ? () => showCcuHistory(record, inspector.ccu) : null;
-    inspector.ccu.setAttribute("aria-label", `View CCU history for ${record?.title ?? "pledge"}`);
+    inspector.ccu.setAttribute("aria-label", `View CCU history for ${withoutCouponCode(record?.title ?? "pledge")}`);
     if (!record) {
       inspector.title.textContent = "No visible record selected";
       inspector.subtitle.textContent = "Adjust the filters to restore records.";
@@ -1322,7 +1385,7 @@
       return;
     }
     inspector.group.textContent = categoryLabel(inventoryCategory(record)).toUpperCase();
-    inspector.title.textContent = record.title ?? "Untitled record";
+    inspector.title.replaceChildren(couponText(record, record.title ?? "Untitled record", true));
     inspector.subtitle.textContent = record.containsSummary ?? "No contained-item summary in the loaded document.";
     const shown = withBuybackDetail(record);
     const mediaEntries = Model.inventoryMediaEntries(shown);
@@ -1399,7 +1462,7 @@
     mediaButton.type = "button";
     mediaButton.setAttribute("aria-haspopup", "dialog");
     mediaButton.setAttribute("aria-controls", "mediaGalleryDialog");
-    mediaButton.setAttribute("aria-label", `Open ${mediaCountLabel(mediaEntries.length)} for ${record.title ?? "this record"}`);
+    mediaButton.setAttribute("aria-label", `Open ${mediaCountLabel(mediaEntries.length)} for ${withoutCouponCode(record.title ?? "this record")}`);
     mediaButton.addEventListener("click", () => openMediaGallery(record, mediaButton, Model.inventoryLeadMediaIndex(record)));
     return mediaButton;
   }
@@ -1414,7 +1477,7 @@
     button.type = "button";
     button.setAttribute("aria-expanded", "false");
     button.setAttribute("aria-controls", "recordInspector");
-    button.append(inventoryThumbnail(record, index, "inventory-card-art", "inventory-card-image"), element("span", "inventory-card-title", record.title ?? "Untitled record"));
+    button.append(inventoryThumbnail(record, index, "inventory-card-art", "inventory-card-image"), couponLabel("span", "inventory-card-title", record));
     button.addEventListener("click", () => {
       const open = !(state.inventoryCardOpen && state.activeRecordKey === record.recordKey);
       state.inventoryCardOpen = open;
@@ -1510,7 +1573,7 @@
       button.type = "button";
       const icon = inventoryThumbnail(record, rowIndex, "row-icon", "row-thumbnail");
       const labels = element("span");
-      labels.append(element("b", "", record.title ?? "Untitled record"), element("small", "", record.containsSummary ?? categoryLabel(inventoryCategory(record))));
+      labels.append(couponLabel("b", "", record), element("small", "", record.containsSummary ?? categoryLabel(inventoryCategory(record))));
       button.append(icon, labels);
       button.addEventListener("click", () => selectRecord(record, matchMedia("(max-width: 980px)").matches, true));
       const entry = element("div", "record-entry");
@@ -4003,6 +4066,14 @@
       renderInventory();
       refs.tableShell.scrollTop = 0;
     });
+    // A click on a coupon code shows or hides it, and does not also choose its row or open its card.
+    document.addEventListener("click", (event) => {
+      const place = event.target?.closest?.(".coupon-code");
+      if (!place) return;
+      event.preventDefault();
+      event.stopPropagation();
+      toggleCoupon(place.dataset.recordKey);
+    }, true);
     refs.layoutButton.addEventListener("click", () => {
       state.inventoryLayout = state.inventoryLayout === "cards" ? "list" : "cards";
       state.inventoryCardOpen = false;
