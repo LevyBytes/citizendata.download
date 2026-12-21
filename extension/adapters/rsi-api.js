@@ -781,8 +781,9 @@
       const page = await getHtml(`/account/pledges?page=${pageNumber}&product-type=`);
       const parsed = await parseMarkup("pledges", page.html, { baseUrl: page.finalUrl, page: pageNumber });
       assertPageRecognized(parsed, page, `/account/pledges?page=${pageNumber}&product-type=`);
-      // An empty hangar is page 1 with its list present and empty. A page 1 with no list is a changed page.
-      if (!Array.isArray(parsed.raw) || pageNumber === 1 && parsed.raw.length === 0 && parsed.listFound !== true) throw contractError("RSI_PLEDGES_CONTRACT_CHANGED", requestFields(page.meta));
+      // An empty hangar is page 1 with its list present and holding no entry. A page 1 with no list, or with entries
+      // that gave no pledge, is a changed page.
+      if (!Array.isArray(parsed.raw) || pageNumber === 1 && parsed.raw.length === 0 && parsed.listEmpty !== true) throw contractError("RSI_PLEDGES_CONTRACT_CHANGED", requestFields(page.meta));
       const pageCount = Number.isSafeInteger(parsed.pageCount) ? parsed.pageCount : pageNumber;
       annotateActivity("/account/pledges", pageNumber, { pageCount, recordsReceived: parsed.raw.length });
       return { raw: parsed.raw, pageCount };

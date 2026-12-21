@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createExtensionHarness } from "../support/extension-harness.mjs";
+import { offscreenParser } from "../support/extension-harness/offscreen-parser-document.mjs";
 import { harness } from "./rsi-api-in-a-sandbox.mjs";
 
 const NOTHING = { pledges: 0, buybacks: 0, orders: 0, storeCredit: 0, uec: 0, rec: 0, olderHangarLogRows: 0, prospects: 0, recruits: 0, legacyRecruits: 0, organizationMembers: 0 };
@@ -39,10 +40,20 @@ test("a row under a page count of 0 is a changed contract for the Hangar Log and
   }
 });
 
-test("an empty hangar page needs its list: without it the page is a changed contract", async () => {
+test("an empty hangar page needs its list with no entry: no list, or entries that gave no pledge, is a changed contract", async () => {
   const page = { kind: "html", body: "<html><title>Hangar</title><ul class=\"list-items\"></ul></html>" };
-  const empty = harness([page], { pledges: { raw: [], listFound: true, pageCount: 1 } });
+  const empty = harness([page], { pledges: { raw: [], listEmpty: true, pageCount: 1 } });
   assert.equal((await empty.api.collectStep({ id: "pledges" }, INPUT)).done, true);
-  const gone = harness([page], { pledges: { raw: [], listFound: false, pageCount: 1 } });
-  assert.equal((await failureOf(gone.api.collectStep({ id: "pledges" }, INPUT))).signal.code, "RSI_PLEDGES_CONTRACT_CHANGED");
+  const changed = harness([page], { pledges: { raw: [], listEmpty: false, pageCount: 1 } });
+  assert.equal((await failureOf(changed.api.collectStep({ id: "pledges" }, INPUT))).signal.code, "RSI_PLEDGES_CONTRACT_CHANGED");
+});
+
+test("the hangar parser calls a list empty only when it holds no entry, not when its entries give no pledge", async () => {
+  const parse = offscreenParser({ recordingConsole: console })().parse;
+  const read = (list) => parse({ kind: "CITIZENDATA_PARSE_RSI_MARKUP", fragmentType: "pledges", html: `<main>${list}</main>`, context: { baseUrl: "https://robertsspaceindustries.com/account/pledges?page=1", page: 1 } });
+  const empty = await read("<ul class=\"list-items\"></ul>");
+  assert.deepEqual([empty.raw.length, empty.listEmpty], [0, true]);
+  const untitled = await read("<ul class=\"list-items\"><li><div class=\"changed-title\">Package</div></li></ul>");
+  assert.deepEqual([untitled.raw.length, untitled.listEmpty], [0, false]);
+  assert.equal((await read("<p>No list</p>")).listEmpty, false);
 });

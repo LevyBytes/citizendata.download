@@ -7,8 +7,9 @@ const PARSERS = Object.freeze({
   pledges(document, context) {
     return {
       raw: globalThis.CitizenDataDomExtractors.extractPledges(document, { baseUrl: context.baseUrl, page: context.page }),
-      // Tells an empty hangar (its list present, with no pledge) from a page whose list is gone.
-      listFound: document.querySelector(".list-items") !== null,
+      // An empty hangar is its list present with no entry at all. A list with entries that gave no pledge is a
+      // changed page, not an empty hangar.
+      listEmpty: document.querySelector(".list-items")?.children.length === 0,
       pageCount: globalThis.CitizenDataBillingExtractors.pageCount(document, context.page)
     };
   },
