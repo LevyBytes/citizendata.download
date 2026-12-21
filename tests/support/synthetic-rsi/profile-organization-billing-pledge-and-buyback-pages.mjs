@@ -48,7 +48,9 @@ export function accountPages({ state, handle, organization }) {
 
   function pledgesPage(page) {
     const slice = paged(state.pledges, page, PLEDGES_PER_PAGE);
-    return html(`<ul class="list-items">${slice.rows.map(renderPledge).join("")}</ul>${pager(page, slice.pageCount, "&product-type=")}`);
+    // An empty hangar shows RSI's empty-hangar row in its list.
+    const rows = slice.rows.length ? slice.rows.map(renderPledge).join("") : '<li class="empy-list"><h4>Your hangar is empty</h4></li>';
+    return html(`<ul class="list-items">${rows}</ul>${pager(page, slice.pageCount, "&product-type=")}`);
   }
 
   return { buybackPage, profilePage, organizationsPage, billingPage, pledgesPage };

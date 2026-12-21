@@ -606,8 +606,9 @@
     return new RsiReadError({ kind: refusal.kind, code: `${contractName}_RESPONSE_REJECTED_${safeCode}`, rsiCode: refusal.rsiCode, rsiMessage: refusal.rsiMessage, httpStatus: meta?.httpStatus ?? null, ...requestFields(meta), elapsedMs: meta?.elapsedMs ?? null });
   }
 
-  // `allowEmpty`, for the ledgers only (§13.2): RSI answers page 1 of an empty ledger with a page count of 0. That one
-  // shape is read as one page; the collector then requires it to hold no row.
+  // `allowEmpty`, for the paged lists an account can hold nothing in (§13.2): the ledgers, the Hangar Log and the
+  // buy-backs. RSI answers page 1 of an empty list with a page count of 0. That one shape is read as one page; the
+  // collector then requires it to hold no row (assertEmptyHoldsNoRow).
   function assertPagedFragment(response, page, contractName, { property = "rendered", allowEmpty = false } = {}) {
     const meta = lastPostMeta;
     if (![true, 1].includes(response?.success)) throw refusalError(response, contractName, meta);
@@ -620,6 +621,11 @@
     if (!Number.isSafeInteger(pageCount) || pageCount < page) throw contractError(`${contractName}_PAGE_COUNT_INVALID`, requestFields(meta));
     if (typeof data[property] !== "string") throw contractError(`${contractName}_${property.toUpperCase()}_MISSING`, requestFields(meta));
     return { ...data, page: observedPage, pagecount: pageCount };
+  }
+
+  // An empty list holds no row; a row under a page count of 0 is not an answer this reader knows (§13.2).
+  function assertEmptyHoldsNoRow(response, parsed, contractName) {
+    if (Number(response?.data?.pagecount) === 0 && parsed.raw.length > 0) throw contractError(`${contractName}_PAGE_COUNT_INVALID`, requestFields(lastPostMeta));
   }
 
   // One GraphQL answer of an operation, classified (§5.7). A limit's words refuse the step; an error beside the
@@ -775,7 +781,10 @@
       const page = await getHtml(`/account/pledges?page=${pageNumber}&product-type=`);
       const parsed = await parseMarkup("pledges", page.html, { baseUrl: page.finalUrl, page: pageNumber });
       assertPageRecognized(parsed, page, `/account/pledges?page=${pageNumber}&product-type=`);
-      if (!Array.isArray(parsed.raw) || pageNumber === 1 && parsed.raw.length === 0) throw contractError("RSI_PLEDGES_CONTRACT_CHANGED", requestFields(page.meta));
+      // An empty hangar is page 1 showing RSI's empty-hangar row and nothing else. A page 1 with no pledge and no such
+      // row, or the row beside other entries, is a changed page.
+      const emptyHangar = parsed.emptyHangar?.empty === true;
+      if (!Array.isArray(parsed.raw) || pageNumber === 1 && parsed.raw.length === 0 && !emptyHangar || parsed.raw.length > 0 && parsed.emptyHangar?.marker === true) throw contractError("RSI_PLEDGES_CONTRACT_CHANGED", requestFields(page.meta));
       const pageCount = Number.isSafeInteger(parsed.pageCount) ? parsed.pageCount : pageNumber;
       annotateActivity("/account/pledges", pageNumber, { pageCount, recordsReceived: parsed.raw.length });
       return { raw: parsed.raw, pageCount };
@@ -791,8 +800,10 @@
     const knownPageCount = input.cursor?.interactiveState?.pageCount;
     const pages = pageBatch(input, knownPageCount);
     const results = await runLanes(input, pages, async (page) => {
-      const data = assertPagedFragment(await postJson(HANGAR_LOG_PATH, { page }), page, "RSI_HANGAR_LOG");
+      const response = await postJson(HANGAR_LOG_PATH, { page });
+      const data = assertPagedFragment(response, page, "RSI_HANGAR_LOG", { allowEmpty: true });
       const parsed = await parseMarkup("hangarLog", data.rendered, { baseUrl: `${RSI_ORIGIN}${HANGAR_LOG_PATH}` });
+      assertEmptyHoldsNoRow(response, parsed, "RSI_HANGAR_LOG");
       annotateActivity(HANGAR_LOG_PATH, page, { pageCount: data.pagecount, recordsReceived: parsed.raw.length });
       return { raw: parsed.raw, pageCount: data.pagecount };
     });
@@ -842,10 +853,11 @@
     const pages = pageBatch(input, knownPageCount);
     const results = await runLanes(input, pages, async (page) => {
       const response = await postJson(BUYBACKS_PATH, { page, pagesize: 100 }, "RSI_BUYBACKS");
-      const data = assertPagedFragment(response, page, "RSI_BUYBACKS");
+      const data = assertPagedFragment(response, page, "RSI_BUYBACKS", { allowEmpty: true });
       const listingUrl = `${RSI_ORIGIN}/account/buy-back-pledges?page=${page}&pagesize=100`;
       recordSourceUrl(listingUrl);
       const parsed = await parseMarkup("buybacks", data.rendered, { baseUrl: listingUrl });
+      assertEmptyHoldsNoRow(response, parsed, "RSI_BUYBACKS");
       annotateActivity(BUYBACKS_PATH, page, { pageCount: data.pagecount, recordsReceived: parsed.raw.length });
       return { raw: parsed.raw, pageCount: data.pagecount };
     });
@@ -1201,8 +1213,7 @@
     const response = await postJson(ledger.path, { page });
     const data = assertPagedFragment(response, page, "RSI_LEDGER", { allowEmpty: true });
     const parsed = await parseMarkup("ledger", data.rendered, { baseUrl: `${RSI_ORIGIN}${ledger.path}` });
-    // An empty ledger holds no row; a row under a page count of 0 is not an answer this reader knows (§13.2).
-    if (Number(response?.data?.pagecount) === 0 && parsed.raw.length > 0) throw contractError("RSI_LEDGER_PAGE_COUNT_INVALID", requestFields(lastPostMeta));
+    assertEmptyHoldsNoRow(response, parsed, "RSI_LEDGER");
     annotateActivity(ledger.path, page, { pageCount: data.pagecount, recordsReceived: parsed.raw.length });
     if (input.mode === "update" && input.previousSection?.current === true) {
       const cursorRaw = input.cursor?.raw ?? { storeCredit: [], uec: [], rec: [] };
@@ -1447,8 +1458,8 @@
         throw fromCanary(checkError);
       }
       const parsed = await parseMarkup("pledges", hangar.html, { baseUrl: hangar.finalUrl, page: 1 });
-      // A recognized hangar shows the session works; the step's real requests follow.
-      if (!Array.isArray(parsed.raw) || parsed.raw.length === 0) throw fromCanary(error);
+      // A recognized hangar shows the session works, an empty one too; the step's real requests follow.
+      if (!Array.isArray(parsed.raw) || parsed.raw.length === 0 && parsed.emptyHangar?.empty !== true) throw fromCanary(error);
       await waitForConcurrentLane(input, 1, "step");
       return;
     }

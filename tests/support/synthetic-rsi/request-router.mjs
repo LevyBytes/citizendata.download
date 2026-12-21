@@ -30,6 +30,9 @@ export function requestRouter(account) {
       state.hangarLog, page, hangarLogRowsPerPage,
       (row) => `<div class="pledge-log-entry"><p>${row.when} - <span class="important">${escapeHtml(row.name)}</span> #${row.id} - ${escapeHtml(row.detail)}</p></div>`
     );
+    // An empty buy-back list: page 1, a page count of 0, and RSI's own empty row (observer session
+    // 2026-11-18T18-21-34-005Z-e511f3c7, snapshot 000099).
+    if (path === "/api/account/buybackPledges" && state.buybacks.length === 0 && page === 1) return json({ success: 1, code: "OK", msg: "OK", data: { page: 1, pagecount: 0, rendered: '<li class="no-buy-backs">No pledges available</li>' } });
     if (path === "/api/account/buybackPledges") return fragment(state.buybacks, page, BUYBACKS_PER_PAGE, renderBuyback);
     const ledger = { "/api/account/creditLog": "storeCredit", "/api/account/uecLog": "uec", "/api/account/recLog": "rec" }[path];
     if (ledger && state.ledgers[ledger].length === 0 && page === 1) return json(structuredClone(EMPTY_LEDGER_ANSWER));

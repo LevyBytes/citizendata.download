@@ -65,6 +65,12 @@ test("an unclear canary after an unclear JSON answer reads the hangar once: a re
   assert.equal(calls.find((call) => call.kind === "fetch" && call.url.includes("/account/pledges")).options.credentials, "include");
 });
 
+test("an empty hangar at the session check, showing RSI's empty-hangar row, lets the step go on", async () => {
+  const hangar = { kind: "html", body: "<ul class=\"list-items\"><li class=\"empy-list\"></li></ul>" };
+  const { api } = harness([{ kind: "http-error", status: 403, body: "" }, hangar, HANGAR_LOG_PAGE], { pledges: { raw: [], emptyHangar: { marker: true, empty: true }, pageCount: 1 } });
+  assert.equal((await api.collectStep({ id: "hangarLog" }, canaryStep())).done, true);
+});
+
 test("the session check finds the sign-in page, or an unreadable hangar: signed out, or still unclear", async () => {
   const signedOut = harness([{ kind: "http-error", status: 403, body: "" }, { kind: "html", body: "<h1>Restricted Area</h1><p>Authorized Personnel Only</p><p>You must be authenticated to reach this area.</p>" }]);
   const out = await failure(signedOut.api.collectStep({ id: "hangarLog" }, canaryStep()));

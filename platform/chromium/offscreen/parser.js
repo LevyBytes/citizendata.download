@@ -7,6 +7,8 @@ const PARSERS = Object.freeze({
   pledges(document, context) {
     return {
       raw: globalThis.CitizenDataDomExtractors.extractPledges(document, { baseUrl: context.baseUrl, page: context.page }),
+      // RSI's empty-hangar row: whether it is shown, and whether the list holds nothing else.
+      emptyHangar: globalThis.CitizenDataDomExtractors.emptyHangarShown(document),
       pageCount: globalThis.CitizenDataBillingExtractors.pageCount(document, context.page)
     };
   },

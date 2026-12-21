@@ -42,7 +42,8 @@ test("clearTransientCaches keeps the addresses it is told to keep and drops ever
 });
 
 // The empty ledger (§13.2, D24): page 1 with a page count of 0 and a rendered string is one page with no row; a row
-// under it is a changed contract; every other shape is handled as before, and only the ledgers accept it.
+// under it is a changed contract; every other shape is handled as before. The Hangar Log and the buy-backs accept
+// it too (rsi-api-empty-account.test.mjs).
 const LEDGER_INPUT = { accountId: "VerifiedCitizen", cursor: null, concurrentRequestStaggerMs: 0 };
 const ledgerAnswer = (data) => ({ kind: "json", body: { success: 1, code: "OK", msg: "OK", data } });
 const failureOf = (promise) => promise.then(() => assert.fail("the step did not fail"), (error) => error);
@@ -62,7 +63,7 @@ test("a row under a page count of 0 is a changed contract", async () => {
   assert.deepEqual([error.signal.kind, error.signal.code], ["contract", "RSI_LEDGER_PAGE_COUNT_INVALID"]);
 });
 
-test("every other shape with a page count of 0 is handled as before, and only the ledgers read one as empty", async () => {
+test("every other shape with a page count of 0 is handled as before", async () => {
   for (const data of [{ page: 1, pagecount: 0 }, { page: 2, pagecount: 0, rendered: "" }, { page: 1, pagecount: "none", rendered: "" }]) {
     const { api } = harness([ledgerAnswer(data)], { ledger: { raw: [] } });
     const error = await failureOf(api.collectStep({ id: "financial.ledgers" }, LEDGER_INPUT));
@@ -73,10 +74,6 @@ test("every other shape with a page count of 0 is handled as before, and only th
   const later = harness([ledgerAnswer({ page: 2, pagecount: 0, rendered: "" })], { ledger: { raw: [] } });
   const error = await failureOf(later.api.collectStep({ id: "financial.ledgers" }, { ...LEDGER_INPUT, cursor: { page: 2, interactiveState: { ledgerIndex: 0, batches: 1 } } }));
   assert.equal(error.signal.code, "RSI_LEDGER_PAGE_COUNT_INVALID");
-  // The Hangar Log does not accept the shape.
-  const log = harness([ledgerAnswer({ page: 1, pagecount: 0, rendered: "" })], { hangarLog: { raw: [] } });
-  const logError = await failureOf(log.api.collectStep({ id: "hangarLog" }, LEDGER_INPUT));
-  assert.equal(logError.signal.code, "RSI_HANGAR_LOG_PAGE_COUNT_INVALID");
 });
 
 test("a build of an account whose ledgers are all empty finishes, each ledger read once", async () => {
