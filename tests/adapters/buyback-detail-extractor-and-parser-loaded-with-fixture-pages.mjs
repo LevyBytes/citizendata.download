@@ -2,6 +2,7 @@ import { DOMParser } from "../support/mini-dom.mjs";
 
 await import("../../shared/account-document.js");
 await import("../../extension/adapters/normalization.js");
+await import("../../extension/shared/release-version.js");
 await import("../../extension/adapters/pure-parsers.js");
 await import("../../extension/adapters/dom-extractors.js");
 await import("../support/synthetic-rsi.js");

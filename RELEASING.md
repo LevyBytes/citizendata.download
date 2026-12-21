@@ -36,7 +36,7 @@ There is no Firefox channel. `manifests/firefox.json` and `platform/firefox/` ar
 
 ## Versioning
 
-The current release is `0.42.2`. `manifests/chrome.json` (packaged as `manifest.json`), its `version_name`, `manifests/firefox.json`, and `package.json` carry the same number, and a test holds them together.
+The release number is written in one place: `"version"` in `manifests/chrome.json` (packaged as `manifest.json`). To release, raise it and run `npm run sync:schemas`. That writes the same number into its `version_name`, `manifests/firefox.json` and `package.json`, and into `release-version.js`, which gives it to the extension and the dashboard. `npm run check:schemas` fails when any of them is stale.
 
 `manifest.version` uses Chrome's one-to-four integer components and must increase for every Web Store upload. Never reuse an uploaded version number.
 

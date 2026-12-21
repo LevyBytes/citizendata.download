@@ -7,6 +7,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { CompositionError, LEGAL_FILE_NAMES, composeTarget, listLayerFiles } from "../../scripts/extension-composition.mjs";
 import { fixtureRepository } from "./compositionfixturerepository.mjs";
+import { RELEASE } from "../support/release-version.mjs";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const refusedWith = (code) => (error) => error instanceof CompositionError && error.code === code;
@@ -32,7 +33,7 @@ test("manifests/chrome.json becomes manifest.json and each legal notice is inclu
   assert.equal(named("manifest.json").length, 1);
   assert.deepEqual(named("manifest.json")[0].bytes, readFileSync(path.join(repositoryRoot, "manifests", "chrome.json")));
   assert.equal(manifest.background.service_worker, "service-worker.js");
-  assert.equal(version, "0.42.2");
+  assert.equal(version, RELEASE);
   for (const name of LEGAL_FILE_NAMES) {
     assert.equal(named(name).length, 1, name);
     assert.deepEqual(named(name)[0].bytes, readFileSync(path.join(repositoryRoot, name)), name);

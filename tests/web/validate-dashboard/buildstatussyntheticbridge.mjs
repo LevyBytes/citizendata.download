@@ -1,6 +1,7 @@
 // The synthetic bridge the Build Status checks drive the panel through, and the page helpers they share: a status
 // pushed, a node's property read, two animation frames waited for, and the emulated media features set.
 import { command, evaluate } from "./chrome-process-and-devtools-commands.mjs";
+import { RELEASE } from "../../support/release-version.mjs";
 
 // A synthetic bridge of this check's own session: STATUS pushes, and GET_STATUS and the run starts answered.
 export const INSTALL_BRIDGE = `(() => {
@@ -21,7 +22,7 @@ export const INSTALL_BRIDGE = `(() => {
     else if (['PROPOSE_BUILD', 'CONTINUE_PARTIAL', 'PROPOSE_ORGANIZATION_ROSTER'].includes(request.type)) send('RESPONSE', wp6.start, request.requestId);
   });
   window.__wp6 = wp6;
-  send('BRIDGE_READY', { extensionVersion: '0.42.2', capabilities: { buildJson: true } });
+  send('BRIDGE_READY', { extensionVersion: '${RELEASE}', capabilities: { buildJson: true } });
   return true;
 })()`;
 

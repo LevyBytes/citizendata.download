@@ -2,6 +2,7 @@ import { assert, extensionMessage, reloadDashboard } from "./assert-build-choose
 import { loadFixture } from "./captures-viewport-and-fixture-loading.mjs";
 import { evaluate, waitFor } from "./chrome-process-and-devtools-commands.mjs";
 import { checkRefusedResultAndRosterRequests, checkSkipReconnectAndContinueRequests } from "./extension-skip-reconnect-continue-and-roster-requests-check.mjs";
+import { RELEASE } from "../../support/release-version.mjs";
 
 async function checkImageQuestionAndWaitingFileOffer() {
   await reloadDashboard();
@@ -27,7 +28,7 @@ async function checkImageQuestionAndWaitingFileOffer() {
       if(['CONTINUE_PARTIAL','PROPOSE_ORGANIZATION_ROSTER','PROPOSE_BUILD'].includes(request.type))payload={ok:false,code:'TEST_DECLINED',message:'The stand-in declined.',status:window.__controls.status};
       send('RESPONSE',request.requestId,payload);
     });
-    send('BRIDGE_READY',crypto.randomUUID(),{extensionVersion:'0.42.2',capabilities:{buildJson:true}});
+    send('BRIDGE_READY',crypto.randomUUID(),{extensionVersion:'${RELEASE}',capabilities:{buildJson:true}});
     window.__controls.emit(window.__controls.status);
     return true;
   })()`);

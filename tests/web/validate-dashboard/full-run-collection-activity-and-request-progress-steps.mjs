@@ -1,5 +1,6 @@
 import { assert } from "./assert-build-chooser-reload-and-inventory-state.mjs";
 import { evaluate, waitFor } from "./chrome-process-and-devtools-commands.mjs";
+import { RELEASE } from "../../support/release-version.mjs";
 
 await evaluate(`(()=>{
   const session=crypto.randomUUID();const nonce='a'.repeat(40);const origin=location.protocol==='file:'?'null':location.origin;
@@ -24,7 +25,7 @@ await evaluate(`(()=>{
     window.dispatchEvent(new MessageEvent('message',{source:window,origin,data:{channel:'citizendata.dashboard.v1',protocolVersion:2,type:'RESPONSE',requestId:request.requestId,bridgeSessionId:session,nonce,payload}}));
   });
   window.dispatchEvent(new MessageEvent('message',
-    {source:window,origin,data:{channel:'citizendata.dashboard.v1',protocolVersion:2,type:'BRIDGE_READY',requestId:crypto.randomUUID(),bridgeSessionId:session,nonce,payload:{extensionVersion:'0.42.2',capabilities:{buildJson:true}}}}));
+    {source:window,origin,data:{channel:'citizendata.dashboard.v1',protocolVersion:2,type:'BRIDGE_READY',requestId:crypto.randomUUID(),bridgeSessionId:session,nonce,payload:{extensionVersion:'${RELEASE}',capabilities:{buildJson:true}}}}));
   window.__emitCitizenDataStatus(window.__citizendataTestStatus);return true;
 })()`);
 await waitFor("!document.querySelector('#collectionActivity').hidden");

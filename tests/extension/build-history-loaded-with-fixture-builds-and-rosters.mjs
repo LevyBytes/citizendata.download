@@ -43,6 +43,7 @@ export async function savedFile(harness, historyId) {
   return { ...response.copy, text: Buffer.from(await History.unpack(response.copy.gzipBase64)).toString("utf8") };
 }
 
+await import("../../docs/scripts/release-version.js");
 await import("../../docs/scripts/organization-document.js");
 export const Organizations = globalThis.CitizenDataOrganizationDocument;
 

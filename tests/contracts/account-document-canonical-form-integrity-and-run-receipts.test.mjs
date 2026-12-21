@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { baseAccountDocument, observedAt } from "../fixtures/account-document.mjs";
 import { accountSchema, api } from "./account-document-contract-under-test.mjs";
+import { RELEASE } from "../support/release-version.mjs";
 
 test("canonicalization is deterministic and sorts object keys", () => {
   assert.equal(api.canonicalize({ z: 1, a: [true, null, "x"] }), '{"a":[true,null,"x"],"z":1}');
@@ -43,7 +44,7 @@ test("run receipts retain the exact local dashboard origin without accepting loc
       selectedSections: ["profile"],
       maximumRecordsBySection: { profile: 1 },
       minimumInterRequestDelayMs: 900,
-      extensionVersion: "0.42.2",
+      extensionVersion: RELEASE,
       parserVersions: { profile: "1.0.0" },
       oneRunOnly: true
     },

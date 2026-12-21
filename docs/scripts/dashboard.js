@@ -9,7 +9,9 @@
   // The extension's Protocol.VERSION; 2 since terminal `partial` and the bounded status fields.
   const PROTOCOL_VERSION = 2;
   // Stamped into the documents this page itself assembles. Extension compatibility is decided by PROTOCOL_VERSION.
-  const DASHBOARD_VERSION = "0.42.2";
+  // The release number: scripts/release-version.js, generated from manifests/chrome.json, loads before this file.
+  const DASHBOARD_VERSION = globalThis.CITIZENDATA_RELEASE_VERSION;
+  if (typeof DASHBOARD_VERSION !== "string" || !DASHBOARD_VERSION) throw new Error("release-version.js must load before dashboard.js.");
   // Canonical consumer install and update page in the Chrome Web Store.
   // The extension's source is composed before it can be loaded unpacked, so the link is to the README's steps.
   const EXTENSION_INSTALL_URL = "https://chromewebstore.google.com/detail/citizen-data-downloader/ehklbfcpnadaeodflibpihhgimmmhjpd";

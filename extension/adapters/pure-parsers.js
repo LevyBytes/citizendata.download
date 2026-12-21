@@ -9,7 +9,9 @@
 
   if (!N) throw new Error("CitizenDataNormalization must load before pure-parsers.js.");
 
-  const PARSER_VERSION = "0.42.2";
+  // The release number (shared/release-version.js, generated from manifests/chrome.json) loads before this file.
+  const PARSER_VERSION = globalThis.CITIZENDATA_RELEASE_VERSION;
+  if (typeof PARSER_VERSION !== "string" || !PARSER_VERSION) throw new Error("release-version.js must load before pure-parsers.js.");
   const INVENTORY_CATEGORIES = Object.freeze(["gamePackage", "standaloneShip", "shipUpgrade", "reward", "hangarItem", "armor", "weapon", "other", "unknown"]);
   const BALANCE_UNITS = Object.freeze({ storeCredit: "USD", uec: "UEC", rec: "REC" });
 

@@ -2,6 +2,7 @@ import { assert, extensionMessage, reloadDashboard } from "./assert-build-choose
 import { loadFixture } from "./captures-viewport-and-fixture-loading.mjs";
 import { evaluate, waitFor } from "./chrome-process-and-devtools-commands.mjs";
 import { quiet } from "./polling-intervals.mjs";
+import { RELEASE } from "../../support/release-version.mjs";
 
 // While the extension's build history is on, a page that has just loaded asks once for the latest build and opens
 // what it is handed, in place of the example, without saving it again. A refusal leaves the example. A file the
@@ -23,7 +24,7 @@ export async function checkLatestBuildOnLoad() {
       if(request.type==='GET_LATEST_BUILD'){window.__latest.asked+=1;window.__latest.payloads.push(request.payload??null);payload=${answer};}
       send('RESPONSE',request.requestId,payload);
     });
-    send('BRIDGE_READY',crypto.randomUUID(),{extensionVersion:'0.42.2',capabilities:{buildJson:true}});
+    send('BRIDGE_READY',crypto.randomUUID(),{extensionVersion:'${RELEASE}',capabilities:{buildJson:true}});
     return true;
   })()`);
   const shown = "({handle:document.getElementById('accountHandle').textContent,eyebrow:document.getElementById('snapshotEyebrow').textContent,file:document.getElementById('railExported').textContent,toast:document.getElementById('statusToast')"

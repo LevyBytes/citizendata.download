@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
+import { RELEASE } from "../support/release-version.mjs";
 
 const protocolSource = await readFile(new URL("../../extension/shared/protocol.js", import.meta.url), "utf8");
 const bridgeSource = await readFile(new URL("../../extension/content/dashboard-bridge.js", import.meta.url), "utf8");
@@ -27,7 +28,7 @@ export function harness(options = {}) {
     invalidated: false,
     getManifest() {
       if (this.invalidated) throw new Error("Extension context invalidated.");
-      return { version: "0.42.2" };
+      return { version: RELEASE };
     },
     sendMessage(message) {
       if (options.sendThrows) throw new TypeError("Cannot read properties of undefined (reading 'sendMessage')");

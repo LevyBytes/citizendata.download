@@ -20,6 +20,7 @@ test("dashboard loads strict document and media package dependencies before appl
     "schema/offline-package.schema.js",
     "scripts/safe-json.js",
     "scripts/account-document.js",
+    "scripts/release-version.js",
     "scripts/organization-document.js",
     "scripts/zip-store.js",
     "scripts/request-pacing-settings.js",

@@ -10,11 +10,12 @@ import { baseAccountDocument } from "../fixtures/account-document.mjs";
 import { loadClassicScripts } from "../extension/load-classic-script.mjs";
 import { imageHost, virtualTime, policy } from "./media-materializer-in-a-sandbox.mjs";
 import { plain, entry, imagesFor } from "./mediamaterializerimageentries.mjs";
+import { RELEASE } from "../support/release-version.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const context = await loadClassicScripts([
   ...["schema/account-export.schema.js", "schema/offline-package.schema.js"].map((name) => path.join(root, "docs", name)),
-  ...["account-document.js", "file-timestamp.js", "zip-store.js", "safe-json.js", "media-file-names.js", "request-pacing-settings.js", "pace-controller.js", "pace-history.js", "media-materializer.js", "media-package-builder.js",
+  ...["release-version.js", "account-document.js", "file-timestamp.js", "zip-store.js", "safe-json.js", "media-file-names.js", "request-pacing-settings.js", "pace-controller.js", "pace-history.js", "media-materializer.js", "media-package-builder.js",
     "media-package-reader.js"].map((name) => path.join(root, "docs", "scripts", name))
 ], { URL, TextEncoder, TextDecoder, Uint8Array, ArrayBuffer, DataView, Blob, crypto: globalThis.crypto, structuredClone, setTimeout, DOMException });
 const History = context.CitizenDataPaceHistory;
@@ -32,7 +33,7 @@ const paceController = { ...Pace, onSuccess: (pace, input) => { given.push(input
 const materializeIn = (indexes, history, runId) => context.CitizenDataMediaMaterializer.materialize(vm.runInContext(`(${JSON.stringify(indexes.map(entry))})`, context), packagePolicy, {
   fetcher: host.fetcher, sleep: time.sleep, nowMs: time.nowMs, now: time.now, random: () => 0.5, paceController, runId, history: history === undefined ? undefined : vm.runInContext(`(${JSON.stringify(history)})`, context)
 });
-const build = (materialized) => context.CitizenDataMediaPackage.buildArchive({ accountDocument: account, materialized, policy: packagePolicy, generatedAt: time.now(), startedAt: time.now(), endedAt: time.now(), version: "0.42.2" });
+const build = (materialized) => context.CitizenDataMediaPackage.buildArchive({ accountDocument: account, materialized, policy: packagePolicy, generatedAt: time.now(), startedAt: time.now(), endedAt: time.now(), version: RELEASE });
 const openReceipt = async (built) => (await context.CitizenDataMediaPackageReader.open(new Blob([built.archive]))).manifest.materializationReceipt;
 
 const first = await materializeIn([0, 1, 2, 3, 4], undefined, "first-run");

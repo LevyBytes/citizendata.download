@@ -1,5 +1,6 @@
 import { extensionMessage } from "./assert-build-chooser-reload-and-inventory-state.mjs";
 import { evaluate } from "./chrome-process-and-devtools-commands.mjs";
+import { RELEASE } from "../../support/release-version.mjs";
 
 // An image run that RSI refuses with three images left (a stand-in answers for the image host): the images before
 // them download, and each request after them is refused with a wait of ten minutes. Every run's callbacks are kept,
@@ -42,7 +43,7 @@ export const connectQuietBridge = () => evaluate(`(()=>{
     if(event.source!==window||request?.channel!=='citizendata.dashboard.v1'||request.bridgeSessionId!==session||['BRIDGE_READY','RESPONSE','STATUS','RESULT'].includes(request.type))return;
     send('RESPONSE',request.requestId,request.type==='GET_STATUS'?{ok:true,status:idle}:{ok:false,code:'BUILD_HISTORY_OFF',message:'Build history is off.',status:idle});
   });
-  send('BRIDGE_READY',crypto.randomUUID(),{extensionVersion:'0.42.2',capabilities:{buildJson:true}});
+  send('BRIDGE_READY',crypto.randomUUID(),{extensionVersion:'${RELEASE}',capabilities:{buildJson:true}});
   return true;
 })()`);
 

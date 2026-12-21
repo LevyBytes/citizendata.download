@@ -7,6 +7,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { CompositionError, FIREFOX_PLATFORM_NOT_IMPLEMENTED, composeTarget } from "../../scripts/extension-composition.mjs";
+import { RELEASE } from "../support/release-version.mjs";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const firefoxManifest = JSON.parse(readFileSync(path.join(repositoryRoot, "manifests", "firefox.json"), "utf8"));
@@ -32,7 +33,7 @@ test("the packager refuses --target firefox before it checks, composes or writes
 
 test("the Firefox scaffold is valid metadata at the release version, with a Gecko identity", () => {
   assert.equal(firefoxManifest.manifest_version, 3);
-  assert.equal(firefoxManifest.version, "0.42.2");
+  assert.equal(firefoxManifest.version, RELEASE);
   assert.match(firefoxManifest.browser_specific_settings.gecko.id, /^[a-z0-9.-]+@[a-z0-9.-]+$/u);
   assert.match(firefoxManifest.browser_specific_settings.gecko.strict_min_version, /^\d+\.\d+$/u);
   for (const key of ["name", "short_name", "description", "homepage_url", "incognito", "host_permissions", "optional_host_permissions", "content_scripts", "content_security_policy"]) {

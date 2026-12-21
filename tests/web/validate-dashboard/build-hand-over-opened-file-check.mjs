@@ -1,5 +1,6 @@
 import { assert, extensionMessage, reloadDashboard } from "./assert-build-chooser-reload-and-inventory-state.mjs";
 import { evaluate, waitFor } from "./chrome-process-and-devtools-commands.mjs";
+import { RELEASE } from "../../support/release-version.mjs";
 
 export async function checkOpenedFileIsHandedOverAndAnswersAreTold() {
   const base = "Your file passed the canonical schema and SHA-256 integrity checks. It is open on this device; nothing was uploaded or saved by the website.";
@@ -21,7 +22,7 @@ export async function checkOpenedFileIsHandedOverAndAnswersAreTold() {
         handle:handed?.account?.handle??null,hash:handed?.integrity?.contentHash??null});payload=${organizationsAnswer};}
       send('RESPONSE',request.requestId,payload);
     });
-    send('BRIDGE_READY',crypto.randomUUID(),{extensionVersion:'0.42.2',capabilities:{buildJson:true}});
+    send('BRIDGE_READY',crypto.randomUUID(),{extensionVersion:'${RELEASE}',capabilities:{buildJson:true}});
     return true;
   })()`);
   const openFile = async (fileName) => {

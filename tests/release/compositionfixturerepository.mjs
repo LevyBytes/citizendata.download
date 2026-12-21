@@ -11,7 +11,7 @@ export const MINIMAL_CHROMIUM_FILES = Object.freeze({
   "platform/chromium/service-worker.js": "\"use strict\";\n",
   "platform/chromium/offscreen/parser.html": "<!doctype html>\n",
   "platform/chromium/offscreen/parser.js": "\"use strict\";\n",
-  "manifests/chrome.json": "{ \"manifest_version\": 3, \"version\": \"0.42.2\" }\n",
+  "manifests/chrome.json": "{ \"manifest_version\": 3, \"version\": \"1.2.3\" }\n",
   "LICENSE": "MIT\n",
   "THIRD_PARTY_NOTICES.md": "# Notices\n"
 });

@@ -2,6 +2,7 @@ import { assert, buildChooserState, extensionMessage, openBuildChooser, reloadDa
 import { loadFixture } from "./captures-viewport-and-fixture-loading.mjs";
 import { evaluate, waitFor } from "./chrome-process-and-devtools-commands.mjs";
 import { quiet } from "./polling-intervals.mjs";
+import { RELEASE } from "../../support/release-version.mjs";
 
 // The extension's recovery backup is not an account file, but it holds one: Load JSON opens the newest finished build
 // inside it after the usual checks, and says where the file is imported to put the extension's records back. One
@@ -52,7 +53,7 @@ export async function checkBuildChooserWording() {
       if(event.source!==window||request?.channel!=='citizendata.dashboard.v1'||request.bridgeSessionId!==session||['BRIDGE_READY','RESPONSE','STATUS','RESULT'].includes(request.type))return;
       send('RESPONSE',request.requestId,request.type==='GET_STATUS'?{ok:true,status}:{ok:false,code:'TEST_DECLINED',message:'The stand-in declined.'});
     });
-    send('BRIDGE_READY',crypto.randomUUID(),{extensionVersion:'0.42.2',capabilities:{buildJson:true}});
+    send('BRIDGE_READY',crypto.randomUUID(),{extensionVersion:'${RELEASE}',capabilities:{buildJson:true}});
     return true;
   })()`);
   const wording = async () => {

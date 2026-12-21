@@ -2,6 +2,7 @@ import { assert, extensionMessage, openBuildChooser, reloadDashboard } from "./a
 import { loadFixture } from "./captures-viewport-and-fixture-loading.mjs";
 import { evaluate, waitFor } from "./chrome-process-and-devtools-commands.mjs";
 import { PANEL, installRefusingHost, withImages } from "./imagerefusalwaitrun.mjs";
+import { RELEASE } from "../../support/release-version.mjs";
 
 // The automatic download of the Images ZIP is an image run's completion point. Before it the run is FINALIZING while
 // its images go to the extension, and Cancel then ends the run with no ZIP, the batch in flight counted and no batch
@@ -26,7 +27,7 @@ const connectKeepingBridge = () => evaluate(`(()=>{
     if(!window.__keep.hold)return send('RESPONSE',request.requestId,answer(request));
     window.__keep.release=()=>send('RESPONSE',request.requestId,answer(request));
   });
-  send('BRIDGE_READY',crypto.randomUUID(),{extensionVersion:'0.42.2',capabilities:{buildJson:true}});
+  send('BRIDGE_READY',crypto.randomUUID(),{extensionVersion:'${RELEASE}',capabilities:{buildJson:true}});
   return true;
 })()`);
 const CANCEL_SHOWN = "(()=>{const cancel=document.getElementById('mediaCancelOverlay');return !cancel.hidden&&cancel.getClientRects().length>0;})()";
