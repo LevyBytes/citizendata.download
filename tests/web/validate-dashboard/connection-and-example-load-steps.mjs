@@ -1,7 +1,6 @@
-import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { chromeErrors, command, devtools, evaluate, exceptions, pending, remoteRequests, setSocket, socket, waitFor } from "./chrome-process-and-devtools-commands.mjs";
-import { downloadDirectory, repositoryRoot, statusOnly } from "./run-options-and-work-folders.mjs";
+import { downloadDirectory, statusOnly } from "./run-options-and-work-folders.mjs";
+import { dashboardPage } from "./offline-dashboard-page.mjs";
 
 // Takes the page socket Chrome's start opened and answered on (headlesschromestart.mjs), and loads the dashboard with
 // its example account.
@@ -36,6 +35,6 @@ try {
   await command('Page.setDownloadBehavior', {behavior:'allow',downloadPath:downloadDirectory});
 }
 await command("Emulation.setDeviceMetricsOverride", { width: 1600, height: 1800, screenWidth: 1600, screenHeight: 1800, deviceScaleFactor: 1, mobile: false });
-await command("Page.navigate", { url: pathToFileURL(path.join(repositoryRoot, "docs", "index.html")).href });
+await command("Page.navigate", { url: dashboardPage });
 await waitFor("document.readyState==='complete' && document.querySelectorAll('#inventoryRows tr').length===3 && document.querySelectorAll('#referralRows tr').length===window.CITIZENDATA_DEMO_DATA.referrals.current.prospects.length");
 if (!statusOnly) await evaluate("document.fonts.ready.then(()=>true)");

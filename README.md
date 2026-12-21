@@ -292,10 +292,13 @@ The extension's requests go to a fixed list of RSI routes held in the extension.
 The dashboard cannot name a URL, method, header, or body. It can send only a small set of typed requests (start a build, pause, resume, cancel, and the like), and the extension checks each plan itself.
 
 **Approved origins**\
-The extension answers the hosted dashboard at `https://citizendata.download` and nothing else, unless you approve a local copy. A copy opened from disk (`docs/index.html` in any folder) must be allowed once in the extension popup, and Chrome's "Allow access to file URLs" must be on for the extension. The approval can be removed in the popup.
+The extension answers the hosted dashboard at `https://citizendata.download` and nothing else, unless you approve a local copy. A copy opened from disk (`docs/index.html` in any folder) must be allowed once in the extension popup, and Chrome's "Allow access to file URLs" must be on for the extension. Get that copy with **Download Dash** under **File status and images** on the hosted dashboard: the `docs/` folder of this repository does not run from disk, as its page carries integrity hashes a page opened from disk cannot check. The approval can be removed in the popup.
 
 **No remote code**\
 Both parts ship every script they run, under a content security policy that allows only their own files.
+
+**Checked files**\
+Each script and stylesheet of the hosted dashboard is named with the hash of its exact bytes (Subresource Integrity). The browser runs only files that match; an older copy left in its cache is fetched again once.
 
 ### Source checks
 
@@ -349,7 +352,7 @@ flowchart LR
   U["Extension popup"] --> W
 ```
 
-The schemas in [`schema/`](schema/) are the source of truth. `npm run sync:schemas` writes the copies that the extension and the dashboard load.
+The schemas in [`schema/`](schema/) are the source of truth. `npm run sync:schemas` writes the copies that the extension and the dashboard load. It also writes the release number from `manifests/chrome.json` everywhere it is used, the integrity hash (Subresource Integrity) of each script and stylesheet into `docs/index.html`, and the file list of the offline copy. Run it after any change under `docs/`; `npm run check:schemas` fails until you do.
 
 ### How it works
 

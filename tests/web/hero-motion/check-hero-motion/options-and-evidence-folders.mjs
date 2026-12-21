@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { offlineDashboardCopy } from '../../../support/offline-dashboard-copy.mjs';
 
 const help = `Usage: node tests/web/hero-motion/check-hero-motion.mjs --out <evidence-directory> [--source <local-html-or-directory>] [--browser <Chrome-executable>]
 
@@ -18,7 +18,7 @@ try {
   const options = parseArgs({ options: { out: { type: 'string' }, source: { type: 'string' }, browser: { type: 'string' } }, strict: true }).values;
   if (!options.out) throw new Error('--out is required');
   browserFolder = path.resolve(options.out);
-  const defaultSource = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'docs');
+  const defaultSource = options.source ? null : await offlineDashboardCopy('hero-motion-dashboard');
   const source = path.resolve(options.source || defaultSource);
   sourceEntry = (await stat(source)).isDirectory() ? path.join(source, 'index.html') : source;
   if (!(await stat(sourceEntry)).isFile()) throw new Error('--source must resolve to a local HTML file');

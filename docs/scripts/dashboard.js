@@ -204,6 +204,9 @@
     mediaZipInput: byId("mediaZipInput"),
     mediaZipLoadedState: byId("mediaZipLoadedState"),
     loadMediaZipButton: byId("loadMediaZipButton"),
+    downloadDash: byId("downloadDash"),
+    downloadDashButton: byId("downloadDashButton"),
+    downloadDashTip: byId("downloadDashTip"),
     mediaGalleryDialog: byId("mediaGalleryDialog"),
     mediaGalleryTitle: byId("mediaGalleryTitle"),
     mediaGalleryStatus: byId("mediaGalleryStatus"),
@@ -3935,7 +3938,40 @@
     }
   }
 
+  // Download Dash: the offline copy of this dashboard (scripts/offline-copy.js). A copy opened from disk cannot fetch
+  // the site's files, so it does not offer one.
+  async function downloadDash() {
+    if (refs.downloadDashButton.disabled) return;
+    refs.downloadDashButton.disabled = true;
+    try {
+      const listIntegrity = document.querySelector('script[src="scripts/offline-copy-files.js"]')?.integrity ?? "";
+      globalThis.CitizenDataOfflineCopy.download(await globalThis.CitizenDataOfflineCopy.build({ listIntegrity }));
+    } catch (error) {
+      showDialog("DOWNLOAD DASH", "Offline copy not created", error?.message === "OFFLINE_COPY_SITE_CHANGED"
+        ? "The website was updated after this page was opened. Reload the page, then use Download Dash again."
+        : `The offline copy could not be created: ${error?.message ?? "Unknown error"}`);
+    } finally {
+      refs.downloadDashButton.disabled = false;
+    }
+  }
+
+  // The tooltip opens above the button; on a narrow screen it is moved sideways to stay 16 px inside the viewport.
+  function placeDashTip() {
+    const tip = refs.downloadDashTip;
+    tip.style.transform = "";
+    const box = tip.getBoundingClientRect();
+    const margin = 16;
+    const shift = box.left < margin ? margin - box.left : box.right > window.innerWidth - margin ? window.innerWidth - margin - box.right : 0;
+    if (shift) tip.style.transform = `translateX(${Math.round(shift)}px)`;
+  }
+
   function bindEvents() {
+    refs.downloadDash.hidden = location.protocol === "file:";
+    for (const type of ["pointerenter", "focusin"]) refs.downloadDash.addEventListener(type, placeDashTip);
+    refs.downloadDashButton.addEventListener("click", () => void downloadDash());
+    refs.downloadDash.addEventListener("keydown", (event) => { if (event.key === "Escape") refs.downloadDash.classList.add("tip-dismissed"); });
+    refs.downloadDash.addEventListener("pointerleave", () => refs.downloadDash.classList.remove("tip-dismissed"));
+    refs.downloadDashButton.addEventListener("blur", () => refs.downloadDash.classList.remove("tip-dismissed"));
     refs.loadButton.addEventListener("click", () => refs.fileInput.click());
     refs.fileInput.addEventListener("change", () => loadJsonFile(refs.fileInput.files?.[0]).catch((error) => showDialog("LOAD JSON", "File rejected", error.message)).finally(() => { refs.fileInput.value = ""; }));
     refs.loadOrgButton.addEventListener("click", (event) => { event.stopPropagation(); refs.orgFileInput.click(); });

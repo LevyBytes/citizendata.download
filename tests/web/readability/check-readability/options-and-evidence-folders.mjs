@@ -2,8 +2,9 @@ import { mkdir, mkdtemp, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { offlineDashboardCopy } from '../../../support/offline-dashboard-copy.mjs';
 
-const defaultSource = fileURLToPath(new URL('../../../../docs/index.html', import.meta.url));
+const defaultSource = path.join(await offlineDashboardCopy('readability-dashboard'), 'index.html');
 const defaultStates = fileURLToPath(new URL('../citizendata-states.json', import.meta.url));
 const samePath = (left, right) => process.platform === 'win32' ? left.toLowerCase() === right.toLowerCase() : left === right;
 const help = `Usage: node check-readability.mjs --out <evidence directory> [--source <local HTML or directory>] [--browser <Chrome executable>] [--states <local JSON plan>]

@@ -1,8 +1,8 @@
 import { mkdir, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { offlineDashboardCopy } from '../../../support/offline-dashboard-copy.mjs';
 
 const help = `Usage: node tests/web/performance/run-performance.mjs --out <evidence-directory> [--browser chrome|edge|<executable>] [--source <local-docs-directory>] [--runs 3..5]
 
@@ -20,7 +20,7 @@ try {
   if (!args.out) throw new Error('--out is required');
   out = path.resolve(args.out); runs = Number(args.runs);
   if (!Number.isInteger(runs) || runs < 3 || runs > 5) throw new Error('--runs must be an integer from 3 to 5');
-  source = path.resolve(args.source || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'docs'));
+  source = args.source ? path.resolve(args.source) : await offlineDashboardCopy('performance-dashboard');
   entry = path.join(source, 'index.html'); if (!(await stat(entry)).isFile()) throw new Error('Source must contain index.html');
   if (['chrome', 'edge'].includes(args.browser)) {
     if (process.platform !== 'win32') throw new Error('Provide an explicit --browser executable on this platform');

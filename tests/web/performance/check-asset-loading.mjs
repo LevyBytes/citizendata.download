@@ -1,8 +1,9 @@
 import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { BrowserSession, collectRequestedAssets, pause } from './browser-session.mjs';
+import { offlineDashboardCopy } from '../../support/offline-dashboard-copy.mjs';
 
 const help = 'Usage: node tests/web/performance/check-asset-loading.mjs --out <evidence-directory> [--source <local-docs-directory>] [--browser chrome|edge|<executable>] [--expect-deferred]\nUntimed local CDP request inventory before/after scrolling to '
   + 'the community footer. No network or source writes. Exit 0: pass; 1: check/runtime failure; 2: invalid arguments.';
@@ -11,7 +12,7 @@ let source,out,browser,deferred;
 try{
   const args=parseArgs({options:{out:{type:'string'},source:{type:'string'},browser:{type:'string',default:'chrome'},'expect-deferred':{type:'boolean',default:false}},strict:true}).values;
   if(!args.out)throw new Error('--out is required');
-  out=path.resolve(args.out);source=path.resolve(args.source||path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..','..','..','docs'));deferred=args['expect-deferred'];
+  out=path.resolve(args.out);source=args.source?path.resolve(args.source):await offlineDashboardCopy('asset-loading-dashboard');deferred=args['expect-deferred'];
   if(['chrome','edge'].includes(args.browser)){const root=args.browser==='edge'?process.env['ProgramFiles(x86)']
     ||process.env.ProgramFiles:process.env.ProgramFiles;if(process.platform!=='win32'||!root)throw new Error('Provide an explicit browser executable');browser=path.join(root,
     ...(args.browser==='edge'?['Microsoft','Edge','Application','msedge.exe']:['Google','Chrome','Application','chrome.exe']));}else browser=path.resolve(args.browser);
