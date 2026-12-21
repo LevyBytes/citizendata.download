@@ -781,9 +781,10 @@
       const page = await getHtml(`/account/pledges?page=${pageNumber}&product-type=`);
       const parsed = await parseMarkup("pledges", page.html, { baseUrl: page.finalUrl, page: pageNumber });
       assertPageRecognized(parsed, page, `/account/pledges?page=${pageNumber}&product-type=`);
-      // An empty hangar is page 1 with its list present and holding no entry. A page 1 with no list, or with entries
-      // that gave no pledge, is a changed page.
-      if (!Array.isArray(parsed.raw) || pageNumber === 1 && parsed.raw.length === 0 && parsed.listEmpty !== true) throw contractError("RSI_PLEDGES_CONTRACT_CHANGED", requestFields(page.meta));
+      // An empty hangar is page 1 showing RSI's empty-hangar row and nothing else. A page 1 with no pledge and no such
+      // row, or the row beside other entries, is a changed page.
+      const emptyHangar = parsed.emptyHangar?.empty === true;
+      if (!Array.isArray(parsed.raw) || pageNumber === 1 && parsed.raw.length === 0 && !emptyHangar || parsed.raw.length > 0 && parsed.emptyHangar?.marker === true) throw contractError("RSI_PLEDGES_CONTRACT_CHANGED", requestFields(page.meta));
       const pageCount = Number.isSafeInteger(parsed.pageCount) ? parsed.pageCount : pageNumber;
       annotateActivity("/account/pledges", pageNumber, { pageCount, recordsReceived: parsed.raw.length });
       return { raw: parsed.raw, pageCount };
@@ -1457,8 +1458,8 @@
         throw fromCanary(checkError);
       }
       const parsed = await parseMarkup("pledges", hangar.html, { baseUrl: hangar.finalUrl, page: 1 });
-      // A recognized hangar shows the session works; the step's real requests follow.
-      if (!Array.isArray(parsed.raw) || parsed.raw.length === 0) throw fromCanary(error);
+      // A recognized hangar shows the session works, an empty one too; the step's real requests follow.
+      if (!Array.isArray(parsed.raw) || parsed.raw.length === 0 && parsed.emptyHangar?.empty !== true) throw fromCanary(error);
       await waitForConcurrentLane(input, 1, "step");
       return;
     }

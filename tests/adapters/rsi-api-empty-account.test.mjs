@@ -1,6 +1,7 @@
-// An account that holds nothing (PARSER_HARDENING.md §13.2): RSI answers page 1 of an empty paged list with a page
-// count of 0, and the hangar page of an empty hangar has its list with no pledge. A build of such an account finishes
-// with every section complete and empty; a row under a page count of 0, or a hangar page with no list, is refused.
+// An account that holds nothing: RSI answers page 1 of an empty paged list with a page count of 0, and an empty hangar
+// shows RSI's empty-hangar row (class `empy-list` or `empty-list`) in its list. A build of such an account finishes
+// with every section complete and empty. A row under a page count of 0 is refused; so is a hangar page 1 with no pledge
+// and no empty-hangar row, or with that row beside other entries.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createExtensionHarness } from "../support/extension-harness.mjs";
@@ -40,20 +41,27 @@ test("a row under a page count of 0 is a changed contract for the Hangar Log and
   }
 });
 
-test("an empty hangar page needs its list with no entry: no list, or entries that gave no pledge, is a changed contract", async () => {
-  const page = { kind: "html", body: "<html><title>Hangar</title><ul class=\"list-items\"></ul></html>" };
-  const empty = harness([page], { pledges: { raw: [], listEmpty: true, pageCount: 1 } });
-  assert.equal((await empty.api.collectStep({ id: "pledges" }, INPUT)).done, true);
-  const changed = harness([page], { pledges: { raw: [], listEmpty: false, pageCount: 1 } });
-  assert.equal((await failureOf(changed.api.collectStep({ id: "pledges" }, INPUT))).signal.code, "RSI_PLEDGES_CONTRACT_CHANGED");
+const HANGAR = (list) => ({ kind: "html", body: `<html><title>My Hangar</title><ul class="list-items">${list}</ul></html>` });
+const hangarStep = (page, parsed) => harness([page], { pledges: { pageCount: 1, ...parsed } }).api.collectStep({ id: "pledges" }, INPUT);
+
+test("a hangar page 1 with no pledge is empty only when it shows RSI's empty-hangar row and nothing else", async () => {
+  assert.equal((await hangarStep(HANGAR("<li class=\"empy-list\"></li>"), { raw: [], emptyHangar: { marker: true, empty: true } })).done, true);
+  for (const emptyHangar of [{ marker: false, empty: false }, { marker: true, empty: false }, undefined]) {
+    const error = await failureOf(hangarStep(HANGAR(""), { raw: [], emptyHangar }));
+    assert.equal(error.signal.code, "RSI_PLEDGES_CONTRACT_CHANGED", JSON.stringify(emptyHangar));
+  }
+  const beside = await failureOf(hangarStep(HANGAR(""), { raw: [{ pledgeId: 1, title: "Package" }], emptyHangar: { marker: true, empty: false } }));
+  assert.equal(beside.signal.code, "RSI_PLEDGES_CONTRACT_CHANGED", "the empty-hangar row beside a pledge");
 });
 
-test("the hangar parser calls a list empty only when it holds no entry, not when its entries give no pledge", async () => {
+test("the hangar parser reports RSI's empty-hangar row, and an entry beside it, whatever that entry gave", async () => {
   const parse = offscreenParser({ recordingConsole: console })().parse;
-  const read = (list) => parse({ kind: "CITIZENDATA_PARSE_RSI_MARKUP", fragmentType: "pledges", html: `<main>${list}</main>`, context: { baseUrl: "https://robertsspaceindustries.com/account/pledges?page=1", page: 1 } });
-  const empty = await read("<ul class=\"list-items\"></ul>");
-  assert.deepEqual([empty.raw.length, empty.listEmpty], [0, true]);
-  const untitled = await read("<ul class=\"list-items\"><li><div class=\"changed-title\">Package</div></li></ul>");
-  assert.deepEqual([untitled.raw.length, untitled.listEmpty], [0, false]);
-  assert.equal((await read("<p>No list</p>")).listEmpty, false);
+  const read = (list) => parse({ kind: "CITIZENDATA_PARSE_RSI_MARKUP", fragmentType: "pledges", html: `<main><ul class="list-items">${list}</ul></main>`, context: { baseUrl: "https://robertsspaceindustries.com/account/pledges?page=1", page: 1 } });
+  for (const marker of ["<li class=\"empy-list\">Empty</li>", "<li><div class=\"empty-list\">Empty</div></li>"]) {
+    const answer = await read(marker);
+    assert.deepEqual([answer.raw.length, answer.emptyHangar], [0, { marker: true, empty: true }], marker);
+  }
+  const untitled = await read("<li class=\"empy-list\"></li><li><div class=\"changed-title\">Package</div></li>");
+  assert.deepEqual([untitled.raw.length, untitled.emptyHangar], [0, { marker: true, empty: false }]);
+  assert.deepEqual((await read("")).emptyHangar, { marker: false, empty: false }, "a list with nothing in it is not RSI's empty hangar");
 });

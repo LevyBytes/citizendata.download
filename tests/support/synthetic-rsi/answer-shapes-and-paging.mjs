@@ -10,8 +10,8 @@ export function redirect(location) {
   return { status: 302, contentType: "text/html", body: "", location };
 }
 
-// The stand-in for RSI's answer to page 1 of an empty paged list (PARSER_HARDENING.md §13.2): a page count of 0. A
-// user's empty buy-back list was refused with RSI_BUYBACKS_PAGE_COUNT_INVALID; this is the one shape read as empty.
+// The stand-in for RSI's answer to page 1 of an empty paged list: a page count of 0. A user's empty buy-back list was
+// refused with RSI_BUYBACKS_PAGE_COUNT_INVALID; this is the one shape read as empty.
 export const EMPTY_LEDGER_ANSWER = Object.freeze({ success: 1, code: "OK", msg: "OK", data: Object.freeze({ page: 1, pagecount: 0, rendered: "" }) });
 
 export function paged(rows, page, size) {

@@ -7,9 +7,8 @@ const PARSERS = Object.freeze({
   pledges(document, context) {
     return {
       raw: globalThis.CitizenDataDomExtractors.extractPledges(document, { baseUrl: context.baseUrl, page: context.page }),
-      // An empty hangar is its list present with no entry at all. A list with entries that gave no pledge is a
-      // changed page, not an empty hangar.
-      listEmpty: document.querySelector(".list-items")?.children.length === 0,
+      // RSI's empty-hangar row: whether it is shown, and whether the list holds nothing else.
+      emptyHangar: globalThis.CitizenDataDomExtractors.emptyHangarShown(document),
       pageCount: globalThis.CitizenDataBillingExtractors.pageCount(document, context.page)
     };
   },

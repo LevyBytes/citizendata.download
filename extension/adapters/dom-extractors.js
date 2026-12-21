@@ -675,6 +675,18 @@
     "organizations.memberships": Object.freeze({ selector: PROFILE_ROOT })
   });
 
+  // RSI's empty hangar: a row with class `empy-list` (RSI's spelling) or `empty-list` in the hangar's list. FleetYards'
+  // RSI hangar reader has ended on this marker since 2023; no empty hangar of ours is on record. `marker`: the row is
+  // shown. `empty`: it is shown and the list holds nothing else, so the hangar is empty; a list that also holds other
+  // entries is a changed page, whatever those entries gave.
+  const EMPTY_HANGAR_MARKER = ".empy-list, .empty-list";
+  function emptyHangarShown(document) {
+    const list = requireDocument(document).querySelector(".list-items");
+    const marker = Boolean(list?.querySelector(EMPTY_HANGAR_MARKER));
+    const empty = marker && [...list.children].every((entry) => entry.matches(EMPTY_HANGAR_MARKER) || entry.querySelector(EMPTY_HANGAR_MARKER));
+    return { marker, empty };
+  }
+
   // true when the fragment type's marker is present, false when it is not, null for a type without a marker.
   function pageRecognized(document, fragmentType) {
     const marker = Object.hasOwn(PAGE_MARKERS, fragmentType) ? PAGE_MARKERS[fragmentType] : null;
@@ -684,5 +696,5 @@
     return roots.some((node) => [...node.querySelectorAll(marker.label.selector)].some((label) => marker.label.text.test(label.textContent ?? "")));
   }
 
-  return Object.freeze({ EXTRACTOR_VERSION, PAGE_MARKERS, pageRecognized, extractBuybackDetail, extractBuybacks, extractHangarLog, extractOrganizationMembers, extractOrganizationMemberships, extractPledges, extractProfile, extractReferralRows, extractSessionIdentity });
+  return Object.freeze({ EXTRACTOR_VERSION, PAGE_MARKERS, emptyHangarShown, pageRecognized, extractBuybackDetail, extractBuybacks, extractHangarLog, extractOrganizationMembers, extractOrganizationMemberships, extractPledges, extractProfile, extractReferralRows, extractSessionIdentity });
 });
