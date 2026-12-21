@@ -11,7 +11,7 @@ export let options, source, out;
 try {
   options = parseArgs({ options: { 'playwright-module': { type: 'string' }, browser: { type: 'string' }, out: { type: 'string' }, source: { type: 'string' } }, strict: true }).values;
   if (!options['playwright-module'] || !options.browser || !options.out) throw new Error('--playwright-module, --browser, and --out are required');
-  source = options.source ? path.resolve(options.source) : await offlineDashboardCopy('webkit-dashboard');
+  source = await offlineDashboardCopy('webkit-dashboard', options.source || undefined);
   out = path.resolve(options.out);
   if (!(await stat(path.resolve(options.browser))).isFile() || !(await stat(path.join(source, 'index.html'))).isFile()) throw new Error('Browser and docs/index.html must exist');
 } catch (error) { console.error(`${error.message}\n${help}`); process.exit(2); }

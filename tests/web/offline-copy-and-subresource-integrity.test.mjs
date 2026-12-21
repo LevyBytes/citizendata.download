@@ -21,15 +21,20 @@ context.globalThis = context;
 for (const name of ["scripts/zip-store.js", "scripts/release-version.js", "scripts/offline-copy-files.js", "scripts/offline-copy.js"]) vm.runInContext(read(name).toString("utf8"), context, { filename: name });
 const Copy = context.CitizenDataOfflineCopy;
 const LIST = JSON.parse(JSON.stringify(context.CITIZENDATA_OFFLINE_COPY_FILES));
-const listIntegrity = /<script src="scripts\/offline-copy-files\.js" integrity="([^"]+)"/u.exec(html)[1];
+const attributeOf = (tag, name) => new RegExp(`\\s${name}="([^"]*)"`, "u").exec(tag)?.[1] ?? null;
+// Every script with a src and every stylesheet link, whatever the order of their attributes.
+const resources = [...html.matchAll(/<script\b[^>]*>|<link\b[^>]*>/gu)].map(([tag]) => tag)
+  .filter((tag) => tag.startsWith("<script") ? attributeOf(tag, "src") !== null : (attributeOf(tag, "rel") ?? "").split(/\s+/u).includes("stylesheet"))
+  .map((tag) => ({ name: attributeOf(tag, tag.startsWith("<script") ? "src" : "href"), integrity: attributeOf(tag, "integrity") }));
+const listIntegrity = resources.find(({ name }) => name === "scripts/offline-copy-files.js").integrity;
+const pageVersion = /<meta name="citizendata-page-version" content="([^"]+)">/u.exec(html)[1];
 
 test("each script and stylesheet of the dashboard carries the SHA-384 of its file, but the recovery script, loaded first", () => {
-  const tags = [...html.matchAll(/<(?:script src|link rel="stylesheet" href)="([^"]+)"( integrity="([^"]+)")?/gu)];
-  assert.equal(tags[0][1], "scripts/integrity-recovery.js");
-  assert.equal(tags[0][2], undefined, "the recovery script has no hash");
+  assert.deepEqual(resources[0], { name: "scripts/integrity-recovery.js", integrity: null }, "the recovery script loads first, with no hash");
   assert.ok(html.indexOf("integrity-recovery.js") < html.indexOf('rel="stylesheet"'), "it loads before every stylesheet");
-  for (const [, name, , integrity] of tags.slice(1)) assert.equal(integrity, sri(read(name)), name);
-  assert.ok(tags.length > 30);
+  for (const { name, integrity } of resources.slice(1)) assert.equal(integrity, sri(read(name)), name);
+  assert.ok(resources.length > 30);
+  assert.equal(pageVersion, sri(Buffer.from(html.replace(pageVersion, ""))), "the page's fingerprint is its own SHA-384 with the value left empty");
 });
 
 test("the offline copy lists every file of docs/ but the hosted site's own, each with its SHA-384", () => {
@@ -57,7 +62,7 @@ const files = LIST.slice(0, 5);
 
 test("the copy holds index.html without integrity attributes and each checked file, under docs/", async () => {
   const { fetcher } = site();
-  const result = await Copy.build({ listIntegrity, files, fetcher });
+  const result = await Copy.build({ listIntegrity, pageVersion, files, fetcher });
   assert.equal(result.fileName, `citizendata-dashboard-${RELEASE}.zip`);
   assert.equal(result.files, files.length + 2, "the listed files, index.html and the list itself");
   assert.ok(Buffer.from(result.archive).toString("latin1").includes("docs/scripts/offline-copy-files.js"));
@@ -70,8 +75,9 @@ test("the copy holds index.html without integrity attributes and each checked fi
 
 test("a file refused from the cache is asked for once more past it, and a site updated since the page loaded stops the copy", async () => {
   const stale = site({ staleOnce: new Set([files[1][0]]) });
-  await Copy.build({ listIntegrity, files, fetcher: stale.fetcher });
+  await Copy.build({ listIntegrity, pageVersion, files, fetcher: stale.fetcher });
   assert.deepEqual(stale.asked.filter(([address]) => address === files[1][0]).map(([, cache]) => cache), ["default", "reload"]);
-  const changed = site({ index: html.replace(listIntegrity, "sha384-other") });
-  await assert.rejects(Copy.build({ listIntegrity, files, fetcher: changed.fetcher }), /OFFLINE_COPY_SITE_CHANGED/u);
+  for (const index of [html.replace(listIntegrity, "sha384-other"), html.replace(pageVersion, "sha384-other")]) {
+    await assert.rejects(Copy.build({ listIntegrity, pageVersion, files, fetcher: site({ index }).fetcher }), /OFFLINE_COPY_SITE_CHANGED/u, "a changed list, or a page changed alone");
+  }
 });

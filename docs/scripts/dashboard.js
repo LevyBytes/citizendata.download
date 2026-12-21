@@ -3945,7 +3945,8 @@
     refs.downloadDashButton.disabled = true;
     try {
       const listIntegrity = document.querySelector('script[src="scripts/offline-copy-files.js"]')?.integrity ?? "";
-      globalThis.CitizenDataOfflineCopy.download(await globalThis.CitizenDataOfflineCopy.build({ listIntegrity }));
+      const pageVersion = document.querySelector('meta[name="citizendata-page-version"]')?.content ?? "";
+      globalThis.CitizenDataOfflineCopy.download(await globalThis.CitizenDataOfflineCopy.build({ listIntegrity, pageVersion }));
     } catch (error) {
       showDialog("DOWNLOAD DASH", "Offline copy not created", error?.message === "OFFLINE_COPY_SITE_CHANGED"
         ? "The website was updated after this page was opened. Reload the page, then use Download Dash again."
@@ -3969,7 +3970,10 @@
     refs.downloadDash.hidden = location.protocol === "file:";
     for (const type of ["pointerenter", "focusin"]) refs.downloadDash.addEventListener(type, placeDashTip);
     refs.downloadDashButton.addEventListener("click", () => void downloadDash());
-    refs.downloadDash.addEventListener("keydown", (event) => { if (event.key === "Escape") refs.downloadDash.classList.add("tip-dismissed"); });
+    // Escape closes the tooltip wherever the keyboard focus is, as it can be shown by the pointer alone.
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && (refs.downloadDash.matches(":hover") || refs.downloadDash.contains(document.activeElement))) refs.downloadDash.classList.add("tip-dismissed");
+    });
     refs.downloadDash.addEventListener("pointerleave", () => refs.downloadDash.classList.remove("tip-dismissed"));
     refs.downloadDashButton.addEventListener("blur", () => refs.downloadDash.classList.remove("tip-dismissed"));
     refs.loadButton.addEventListener("click", () => refs.fileInput.click());

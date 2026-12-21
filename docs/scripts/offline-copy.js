@@ -1,7 +1,7 @@
 // The offline copy (Download Dash): a ZIP of this dashboard to open from disk. Each file is fetched from the site
 // and checked against the SHA-384 listed in scripts/offline-copy-files.js, so the copy holds exactly the files this
-// page was built with. index.html holds the hash of that list, so it is fetched apart and must name the same list as
-// this page. Its integrity attributes are taken out: a page opened from disk cannot check them, and Chrome refuses
+// page was built with. index.html holds the hash of that list, so it is fetched apart: it must carry this page's own
+// fingerprint (citizendata-page-version) and name the same list, or the site changed after this page was opened. Its integrity attributes are taken out: a page opened from disk cannot check them, and Chrome refuses
 // every file that carries one there. The files sit under docs/, where the extension looks for a local copy.
 (function initializeCitizenDataOfflineCopy(root, factory) {
   "use strict";
@@ -12,7 +12,9 @@
 })(globalThis, function createCitizenDataOfflineCopy(root) {
   "use strict";
 
-  const LIST_TAG = /<script src="scripts\/offline-copy-files\.js" integrity="([^"]+)"/u;
+  const attributeOf = (tag, name) => new RegExp(`\\s${name}="([^"]*)"`, "u").exec(tag)?.[1] ?? null;
+  const listIntegrityIn = (html) => attributeOf([...html.matchAll(/<script\b[^>]*>/gu)].map(([tag]) => tag).find((tag) => attributeOf(tag, "src") === "scripts/offline-copy-files.js") ?? "", "integrity");
+  const pageVersionIn = (html) => /<meta name="citizendata-page-version" content="([^"]*)">/u.exec(html)?.[1] ?? null;
   const LANES = 6;
 
   function requireApi(name, value) {
@@ -44,15 +46,16 @@
     }
   }
 
-  async function build({ listIntegrity, files = root.CITIZENDATA_OFFLINE_COPY_FILES, fetcher = root.fetch?.bind(root), zip = root.CitizenDataZip } = {}) {
+  async function build({ listIntegrity, pageVersion, files = root.CITIZENDATA_OFFLINE_COPY_FILES, fetcher = root.fetch?.bind(root), zip = root.CitizenDataZip } = {}) {
     requireApi("The offline copy file list", Array.isArray(files) && files.length ? files : null);
     requireApi("Fetch", fetcher);
     requireApi("ZIP writer", zip);
     if (typeof listIntegrity !== "string" || !listIntegrity) throw new TypeError("The page's own hash of the file list is required.");
+    if (typeof pageVersion !== "string" || !pageVersion) throw new TypeError("The page's own version is required.");
     const index = await fetcher("index.html", { cache: "no-cache" });
     if (!index.ok) throw new Error(`index.html answered HTTP ${index.status}.`);
     const html = await index.text();
-    if (LIST_TAG.exec(html)?.[1] !== listIntegrity) throw new Error("OFFLINE_COPY_SITE_CHANGED");
+    if (pageVersionIn(html) !== pageVersion || listIntegrityIn(html) !== listIntegrity) throw new Error("OFFLINE_COPY_SITE_CHANGED");
     const entries = [{ name: "docs/index.html", bytes: new TextEncoder().encode(withoutIntegrity(html)) }];
     // The list cannot name itself; the page holds its hash.
     const all = [...files, ["scripts/offline-copy-files.js", listIntegrity]];

@@ -281,7 +281,7 @@ globalThis.CITIZENDATA_OFFLINE_COPY_FILES = Object.freeze([
   ["scripts/canonical-download.js", "sha384-vdxNgClRATl8ndohtqjYqf4NzaRcu0Fs1cR8IRMs31vV9tim9CoXmTMj7cFWYQ5y"],
   ["scripts/compatibility-exports.js", "sha384-aT0V1ubZKAKQl5OupuSwTqNvhbf6mLO+IznPp3kdyBWLFEELeRbyqLXkBYHBHzOx"],
   ["scripts/dashboard-model.js", "sha384-2sfTLcKkkbdYvrptzEvsWf4d7RW1NYwb372E5rhIt1AEUCqjoh+pUjuIS2vZ90sV"],
-  ["scripts/dashboard.js", "sha384-EooCuWKUNoBe9u2DSaGAQjPOqXdH3MkhKwitrzFIXXC8OLEON00xNa9QOcVRvJY7"],
+  ["scripts/dashboard.js", "sha384-EHJjsWuciz7C8GmqcIvHF8dTC8dpdcH4AJ7QAaHXsePqd+2Tp8CvAccde0UQXBM9"],
   ["scripts/demo-data.js", "sha384-dgiAJ3HshPvPaPzH2WKmSJIFV7Rx8FdIc9YtkOFZv4fceotenxV28kk6QUPjBXAe"],
   ["scripts/demo-media.js", "sha384-y0IBc208Ropc0N0r3QLrqEY39ukT7AQYlXDhDIJiKu9AtONgkukZ4zTylF3nxeEm"],
   ["scripts/demo-profile-avatars.js", "sha384-rtk/cWkHGs+KuUN+Cv9ESYhRRjiuoGcX73E0om5gsKqAoKmYqbTFtgZWKTdCAyqG"],
@@ -298,7 +298,7 @@ globalThis.CITIZENDATA_OFFLINE_COPY_FILES = Object.freeze([
   ["scripts/media-package-reader.js", "sha384-hWoqbD2IpmIterQEKiM2y/HGxxvODV8MV0JjPjN/kJfDybNWAGoW7gkxtzYQsfUO"],
   ["scripts/media-policy.js", "sha384-2bqfUmHviYPJk5r7TXULAvAEipgi3Xuj0KCPg1Vjqoy3ZnDdm6yyaHpSUnvV6ixL"],
   ["scripts/notice.js", "sha384-tQOOvP0vueKCxSCujT09G1eKXVLDW68e7HiZ0AdC5rV/9fVzE+3JsuVIdW8wCxZv"],
-  ["scripts/offline-copy.js", "sha384-cTBHsEtHy9Hb1nVui5mAXm+TQPgOUgJGqQWGWhbpBDgLwLUgP4szIxcuFdOt8YHu"],
+  ["scripts/offline-copy.js", "sha384-LCopY2GWCETY/4PyVwXd175C3FA2kSHCpVgvHsuldtMT26+cu0inDCh2ozcbMO5u"],
   ["scripts/offline-media.js", "sha384-53I7h8cLzFYdbIYmxB16MdTbUbjRaM5WIz66JumEs3x1HoSAIr8TaAUMqmsjX0/6"],
   ["scripts/organization-document.js", "sha384-EzCd8b7b5eu6I3no02HdGY8l4IWv+TMXaby9D36PmcfebdIfp9HlXtyaKPRKgAy5"],
   ["scripts/pace-controller.js", "sha384-+6lpqAg2F5B3lPHRE336We9TsvtprNFAbW2GajMEdq5FeJ7h+w4iuL4Wqpoj9WFB"],
@@ -310,7 +310,7 @@ globalThis.CITIZENDATA_OFFLINE_COPY_FILES = Object.freeze([
   ["scripts/unlockable-badge-catalog.js", "sha384-V5/CXLXV6uFNK4WL1bm5cen31gHFNKsPRtXnShsnT+cmMBSQP694sdGF53bewKdp"],
   ["scripts/zip-store.js", "sha384-0jr7UU13+2/aDpsI3LeVrOgNsjGJfz94nCFroiENFJYZTjN0jjExxJkTf3Ugh9QC"],
   ["styles/legal.css", "sha384-eq6SJaVieCWeIphnAF4EZ4JvdzR2vLRPeEt+AbQDEGOgrK4DLyGp0lCRPZBrlW6w"],
-  ["styles/main.css", "sha384-2ymwGM2BHRc5LQ6MgoM9sG4NiK2ua2785uTsPWjEwYCmkplUon7PXMD3n0FPVZ00"],
+  ["styles/main.css", "sha384-HkAHZpQajQVBe1A52iC8sv+rzUjN8i1GFJhb9Ndi2EqGXNnNBkIvEoAamHcJ2f1Q"],
   ["styles/notice.css", "sha384-K6yNpbh6wP91rAny4FLuea8DeNSWssbfze+rWNmQsvPb/1IWlDjiE05qHfRtKmlw"],
   ["terms-of-service.html", "sha384-EUVGa1k/7AUGjym6YiX0w8O08TR9+2dVYFdY+wFSCtx9idUCNYfTuCVjTCKyDerr"]
 ].map(Object.freeze));

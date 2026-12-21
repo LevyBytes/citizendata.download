@@ -18,8 +18,7 @@ try {
   const options = parseArgs({ options: { out: { type: 'string' }, source: { type: 'string' }, browser: { type: 'string' } }, strict: true }).values;
   if (!options.out) throw new Error('--out is required');
   browserFolder = path.resolve(options.out);
-  const defaultSource = options.source ? null : await offlineDashboardCopy('hero-motion-dashboard');
-  const source = path.resolve(options.source || defaultSource);
+  const source = await offlineDashboardCopy('hero-motion-dashboard', options.source || undefined);
   sourceEntry = (await stat(source)).isDirectory() ? path.join(source, 'index.html') : source;
   if (!(await stat(sourceEntry)).isFile()) throw new Error('--source must resolve to a local HTML file');
   browserExecutable = options.browser || (process.platform === 'win32' && process.env.ProgramFiles ? path.join(process.env.ProgramFiles, 'Google', 'Chrome', 'Application', 'chrome.exe') : null);

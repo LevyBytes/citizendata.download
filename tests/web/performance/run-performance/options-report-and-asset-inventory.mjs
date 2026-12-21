@@ -20,7 +20,7 @@ try {
   if (!args.out) throw new Error('--out is required');
   out = path.resolve(args.out); runs = Number(args.runs);
   if (!Number.isInteger(runs) || runs < 3 || runs > 5) throw new Error('--runs must be an integer from 3 to 5');
-  source = args.source ? path.resolve(args.source) : await offlineDashboardCopy('performance-dashboard');
+  source = await offlineDashboardCopy('performance-dashboard', args.source || undefined);
   entry = path.join(source, 'index.html'); if (!(await stat(entry)).isFile()) throw new Error('Source must contain index.html');
   if (['chrome', 'edge'].includes(args.browser)) {
     if (process.platform !== 'win32') throw new Error('Provide an explicit --browser executable on this platform');

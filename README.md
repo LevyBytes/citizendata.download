@@ -298,7 +298,7 @@ The extension answers the hosted dashboard at `https://citizendata.download` and
 Both parts ship every script they run, under a content security policy that allows only their own files.
 
 **Checked files**\
-Each script and stylesheet of the hosted dashboard is named with the hash of its exact bytes (Subresource Integrity). The browser runs only files that match; an older copy left in its cache is fetched again once.
+Each script and stylesheet of the hosted dashboard is named with the hash of its exact bytes (Subresource Integrity). The browser runs only files that match; an older copy left in its cache is fetched again once. One small script, `scripts/integrity-recovery.js`, has no hash: it loads first and does that fetching, so it must run even when the others are refused. It requests nothing but the page's own refused files.
 
 ### Source checks
 

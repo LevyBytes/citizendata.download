@@ -12,7 +12,7 @@ try {
   const options = parseArgs({ options: { browser: { type: 'string' }, out: { type: 'string' }, source: { type: 'string' } }, strict: true }).values;
   if (!options.browser || !options.out) throw new Error('--browser and --out are required');
   browserPath = path.resolve(options.browser); out = path.resolve(options.out);
-  source = options.source ? path.resolve(options.source) : await offlineDashboardCopy('firefox-dashboard');
+  source = await offlineDashboardCopy('firefox-dashboard', options.source || undefined);
   if (!(await stat(browserPath)).isFile() || !(await stat(path.join(source, 'index.html'))).isFile()) throw new Error('Browser and docs/index.html must exist');
 } catch (error) { console.error(`${error.message}\n${help}`); process.exit(2); }
 await mkdir(out, { recursive: true });
