@@ -18,11 +18,16 @@ export async function removeIntegrity(docsFolder, entry = "index.html") {
 }
 
 // `source` is a dashboard folder or one HTML file in it; the answer is the same in the copy. `name` names the run's
-// work-temp folder.
+// work-temp folder. A page without integrity attributes needs no change and is used where it is, so files it loads
+// from outside its folder (../) stay in reach. A page with them is copied with its folder; one that also loads from
+// outside that folder is refused, as its copy would miss those files.
 export async function offlineDashboardCopy(name, source = repositoryDocs) {
   const resolved = path.resolve(source);
   const isFolder = (await stat(resolved)).isDirectory();
   const entry = isFolder ? "index.html" : path.basename(resolved);
+  const html = await readFile(isFolder ? path.join(resolved, entry) : resolved, "utf8");
+  if (!/\sintegrity="/u.test(html)) return resolved;
+  if (/\s(?:src|href)="\.\.\//u.test(html)) throw new Error(`${resolved} carries integrity hashes and loads files from outside its folder: pass the folder its files share, or a copy without the hashes.`);
   const folder = path.join(repositoryRoot, "tests", `work-temp-${name}-${process.pid}`);
   process.once("exit", () => rmSync(folder, { recursive: true, force: true }));
   const copy = path.join(folder, "docs");

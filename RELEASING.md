@@ -51,7 +51,7 @@ Schema compatibility and extension storage are separate contracts. The extension
 5. Review the privacy policy, Limited Use disclosure, dashboard safety wording, and support/security contacts.
 6. Run `npm run package:chromium` to compose `dist/chromium/` and create the deterministic ZIP and SHA-256 record; it checks that the folder and the ZIP hold the same files.
 7. Inspect the ZIP and prove `manifest.json` is at its root, only reviewed files are present, no private data is present, and no remote executable code is present.
-8. Load that exact staged package in a clean browser profile and build a backup of a real account from the hosted dashboard and from a local copy. The automated checks use a synthetic RSI; this step is the only one that meets the real site.
+8. Load that exact staged package in a clean browser profile and build a backup of a real account from the hosted dashboard and from a local copy. The local copy of this release is `npm run package:dashboard`, run after step 6 (`package:chromium` empties `dist/`): unzip `dist/citizendata-dashboard-<release>.zip` and open its `docs/index.html`. The automated checks use a synthetic RSI; this step is the only one that meets the real site.
 9. Create a draft GitHub Release and attach the exact ZIP, hash, release notes, permission diff, schema compatibility statement, and known limitations without publishing it.
 10. Upload the exact ZIP to the private/trusted-tester Chrome Web Store item and complete review/acceptance.
 11. The owner decides whether and when to publish the Web Store release.

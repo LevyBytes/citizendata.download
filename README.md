@@ -471,7 +471,7 @@ To load the extension from a clone:
 1. Run `npm run package:chromium`. It writes the extension to `dist/chromium`.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Choose **Load unpacked** and select `dist/chromium`. After a change to the source, run the command again and reload the extension.
-4. To use a dashboard opened from disk, turn on **Allow access to file URLs** in the extension's details, open [`docs/index.html`](docs/index.html), and allow it in the extension popup.
+4. To use a dashboard opened from disk, run `npm run package:dashboard`. It writes `dist/citizendata-dashboard-<release>.zip`, the copy **Download Dash** gives, built from this checkout. Unzip it, turn on **Allow access to file URLs** in the extension's details, open the unzipped `docs/index.html`, and allow it in the extension popup. The repository's own `docs/index.html` does not run from disk: its integrity hashes cannot be checked there.
 
 ### Performance and browser checks
 

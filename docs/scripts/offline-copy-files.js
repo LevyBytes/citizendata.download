@@ -291,7 +291,7 @@ globalThis.CITIZENDATA_OFFLINE_COPY_FILES = Object.freeze([
   ["scripts/hangar-link-import.js", "sha384-JFUwTpSpuGlQZO2cO6cDY1Wr4rMvOfL6HJm/3+GsIZBgm0o/h19+WcOFaXM4OHF1"],
   ["scripts/hangar-link-ships.js", "sha384-RkYMachGuovuY60Yj/O4ucTQ+JPnhih+jvoOPO46ezZitqGoue/4+UyGw7VgWOm2"],
   ["scripts/hero-motion.js", "sha384-8frAr3qgozSIyaqZLzRbYL7ETJKvaogmB4msr8rNzkmkSNfhvjAnH4xf3p137mON"],
-  ["scripts/integrity-recovery.js", "sha384-pB17YL7zzeNENrH8xAz6JP2A5/2jcv2P8rItD15jifAM2ru3qgn3/4o5zIVfJ54R"],
+  ["scripts/integrity-recovery.js", "sha384-n4VyZ7dckfR7k3ReM+tkz7ByGRBcSJGDl8pWcyRl7xNrDptjfb3diLZ9bW9j9Y+y"],
   ["scripts/media-file-names.js", "sha384-boBW5lI80PO57yE6VXozRHMyi65JuO+Vve4l2v2PcHc02o3X2gXQKZLU2RMjf0A9"],
   ["scripts/media-materializer.js", "sha384-SU4/c5WZVmkztDAjXn3euYmTSsDBJlSIhxXq/aLG4pdgukOahkLlqncHKSc7BVxk"],
   ["scripts/media-package-builder.js", "sha384-94+W+9t09KJyGg0N+axAk05+brQM8APLbTVLVe0TXwuwZgPB21o2BgmaN/PMEmGM"],
