@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 await import("../../docs/scripts/account-document.js");
+await import("../../docs/scripts/release-version.js");
 await import("../../docs/scripts/organization-document.js");
 await import("../../docs/scripts/account-sessions.js");
 const Sessions = globalThis.CitizenDataAccountSessions;

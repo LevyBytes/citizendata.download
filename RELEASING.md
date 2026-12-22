@@ -36,7 +36,7 @@ There is no Firefox channel. `manifests/firefox.json` and `platform/firefox/` ar
 
 ## Versioning
 
-The current release is `0.42.2`. `manifests/chrome.json` (packaged as `manifest.json`), its `version_name`, `manifests/firefox.json`, and `package.json` carry the same number, and a test holds them together.
+The release number is written in one place: `"version"` in `manifests/chrome.json` (packaged as `manifest.json`). To release, raise it and run `npm run sync:schemas`. That writes the same number into its `version_name`, `manifests/firefox.json` and `package.json`, and into `release-version.js`, which gives it to the extension and the dashboard. `npm run check:schemas` fails when any of them is stale.
 
 `manifest.version` uses Chrome's one-to-four integer components and must increase for every Web Store upload. Never reuse an uploaded version number.
 
@@ -51,7 +51,7 @@ Schema compatibility and extension storage are separate contracts. The extension
 5. Review the privacy policy, Limited Use disclosure, dashboard safety wording, and support/security contacts.
 6. Run `npm run package:chromium` to compose `dist/chromium/` and create the deterministic ZIP and SHA-256 record; it checks that the folder and the ZIP hold the same files.
 7. Inspect the ZIP and prove `manifest.json` is at its root, only reviewed files are present, no private data is present, and no remote executable code is present.
-8. Load that exact staged package in a clean browser profile and build a backup of a real account from the hosted dashboard and from a local copy. The automated checks use a synthetic RSI; this step is the only one that meets the real site.
+8. Load that exact staged package in a clean browser profile and build a backup of a real account from the hosted dashboard and from a local copy. The local copy of this release is `npm run package:dashboard`, run after step 6 (`package:chromium` empties `dist/`): unzip `dist/citizendata-dashboard-<release>.zip` and open its `docs/index.html`. The automated checks use a synthetic RSI; this step is the only one that meets the real site.
 9. Create a draft GitHub Release and attach the exact ZIP, hash, release notes, permission diff, schema compatibility statement, and known limitations without publishing it.
 10. Upload the exact ZIP to the private/trusted-tester Chrome Web Store item and complete review/acceptance.
 11. The owner decides whether and when to publish the Web Store release.

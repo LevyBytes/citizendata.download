@@ -1,7 +1,5 @@
-import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { command, evaluate, waitFor } from "./chrome-process-and-devtools-commands.mjs";
-import { repositoryRoot } from "./run-options-and-work-folders.mjs";
+import { dashboardPage } from "./offline-dashboard-page.mjs";
 
 export function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -31,7 +29,7 @@ export const buildChooserState = `(()=>{
 })()`;
 
 export async function reloadDashboard() {
-  await command("Page.navigate", { url: pathToFileURL(path.join(repositoryRoot, "docs", "index.html")).href });
+  await command("Page.navigate", { url: dashboardPage });
   await waitFor("document.readyState==='complete' && document.querySelectorAll('#inventoryRows tr').length===3");
 }
 

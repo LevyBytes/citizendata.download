@@ -53,6 +53,7 @@ test("every account section is named exactly once in both section structures, id
 test("the catalog, the dashboard's collection list and both section structures name the same 15 sections once each", async () => {
   const context = await loadClassicScripts([
     path.join(root, "extension", "shared", "request-pacing-settings.js"),
+    path.join(root, "extension", "shared", "release-version.js"),
     path.join(root, "extension", "adapters", "catalog.js")
   ]);
   const catalogIds = context.CitizenDataAdapterCatalog.adapters.map((adapter) => adapter.id);

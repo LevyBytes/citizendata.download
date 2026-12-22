@@ -429,6 +429,16 @@ dialog h2, dialog form > .eyebrow { margin-right: 28px; }
 .media-workflow { display: grid; gap: 14px; }
 .inline-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .media-zip-actions { gap: 14px; }
+/* Download Dash and its tooltip: shown on hover and on keyboard focus, kept while the pointer is over it (WCAG 1.4.13),
+   hidden with Escape. It opens above the button; dashboard.js shifts it back inside a narrow viewport. */
+.dash-download { position: relative; display: inline-flex; }
+.dash-download[hidden] { display: none; }
+.dash-download-tip { position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 20; width: max-content; max-width: min(280px, calc(100vw - 32px)); padding: 8px 10px; border: 1px solid var(--line-bright); background: var(--surface-3); box-shadow: var(--shadow); color: var(--text); font-size: 13px; line-height: 1.4; visibility: hidden; opacity: 0; transition: opacity .12s ease; }
+.dash-download:hover .dash-download-tip, .dash-download:focus-within .dash-download-tip { visibility: visible; opacity: 1; }
+/* An invisible bridge over the gap below the tooltip, so the pointer can move from the button into it without leaving. */
+.dash-download-tip::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; }
+.dash-download.tip-dismissed .dash-download-tip { visibility: hidden; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .dash-download-tip { transition: none; } }
 .media-zip-loaded-state { min-height: 42px; display: inline-flex; align-items: center; padding: 8px 12px; color: var(--gold); border: 1px solid rgba(217, 184, 106, .5); background: var(--gold-soft); font: 700 10px/1.4 var(--display-font); letter-spacing: .06em; }
 .organization-summary-controls { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 .organization-section-actions { display: flex; align-items: center; gap: 6px; }

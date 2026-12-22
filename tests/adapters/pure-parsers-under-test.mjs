@@ -1,5 +1,6 @@
 await import("../../shared/account-document.js");
 await import("../../extension/adapters/normalization.js");
+await import("../../extension/shared/release-version.js");
 await import("../../extension/adapters/pure-parsers.js");
 
 export const Parsers = globalThis.CitizenDataPureParsers;

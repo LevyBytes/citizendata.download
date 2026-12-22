@@ -10,6 +10,13 @@
   const SID_PATTERN = /^[A-Z0-9][A-Z0-9_-]{0,63}$/u;
   const ROSTER_STATUSES = new Set(["notDownloaded", "complete", "partial", "failed", "cancelled"]);
 
+  // The release number, read when a caller gives none: release-version.js, generated from manifests/chrome.json.
+  function releaseVersion() {
+    const version = root.CITIZENDATA_RELEASE_VERSION;
+    if (typeof version !== "string" || !version) throw new Error("release-version.js must load before organization-document.js is asked for its release number.");
+    return version;
+  }
+
   function requireApi(name, value) {
     if (!value) throw new Error(`${name} is unavailable.`);
     return value;
@@ -83,7 +90,7 @@
     return document;
   }
 
-  async function merge({ accountDocument, previous = null, resultDocument = null, selectedSids = [], exportedAt = new Date().toISOString(), generatorVersion = "0.42.2", terminalStatus = "complete" }) {
+  async function merge({ accountDocument, previous = null, resultDocument = null, selectedSids = [], exportedAt = new Date().toISOString(), generatorVersion = releaseVersion(), terminalStatus = "complete" }) {
     const api = requireApi("Account document tooling", root.CitizenDataAccountDocument);
     const account = accountBinding(accountDocument);
     if (previous) {
@@ -134,7 +141,7 @@
   // The Organization JSON for the rosters an account build carries inside it, each with the state and time of its own
   // last collection. The extension carries every collected roster forward in its latest build, so this needs no
   // earlier Organization JSON. Null when the build carries no roster.
-  async function fromAccountDocument({ accountDocument, generatorVersion = "0.42.2" }) {
+  async function fromAccountDocument({ accountDocument, generatorVersion = releaseVersion() }) {
     const api = requireApi("Account document tooling", root.CitizenDataAccountDocument);
     const account = accountBinding(accountDocument);
     const carried = Array.isArray(accountDocument.organizations?.members) ? accountDocument.organizations.members : [];

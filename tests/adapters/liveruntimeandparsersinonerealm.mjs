@@ -5,6 +5,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { loadClassicScripts } from "../extension/load-classic-script.mjs";
 import { root } from "./repository-root.mjs";
+import { RELEASE } from "../support/release-version.mjs";
 
 export const plain = (value) => JSON.parse(JSON.stringify(value));
 
@@ -28,12 +29,13 @@ export async function runtime(answers) {
   const context = await loadClassicScripts([
     path.join(root, "extension", "shared", "account-document.js"),
     path.join(root, "extension", "adapters", "normalization.js"),
+    path.join(root, "extension", "shared", "release-version.js"),
     path.join(root, "extension", "adapters", "pure-parsers.js")
   ], { crypto: globalThis.crypto, TextEncoder, Uint8Array, CitizenDataRsiApi: rsiApi });
   const build = (value) => vm.runInContext(`(${typeof value === "string" ? value : JSON.stringify(value)})`, context);
   realmBuild = build;
   vm.runInContext(liveRuntimeSource, context, { filename: "live-runtime.js" });
-  return context.CitizenDataLiveRuntime.createAdapter({ id: "pledges", parser: "parsePledges", version: "0.42.2" });
+  return context.CitizenDataLiveRuntime.createAdapter({ id: "pledges", parser: "parsePledges", version: RELEASE });
 }
 
 export const pledge = (pledgeId, extra = {}) => ({ pledgeId, title: `Pledge ${pledgeId}`, items: [], ...extra });

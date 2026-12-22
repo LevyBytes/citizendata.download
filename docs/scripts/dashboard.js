@@ -9,7 +9,9 @@
   // The extension's Protocol.VERSION; 2 since terminal `partial` and the bounded status fields.
   const PROTOCOL_VERSION = 2;
   // Stamped into the documents this page itself assembles. Extension compatibility is decided by PROTOCOL_VERSION.
-  const DASHBOARD_VERSION = "0.42.2";
+  // The release number: scripts/release-version.js, generated from manifests/chrome.json, loads before this file.
+  const DASHBOARD_VERSION = globalThis.CITIZENDATA_RELEASE_VERSION;
+  if (typeof DASHBOARD_VERSION !== "string" || !DASHBOARD_VERSION) throw new Error("release-version.js must load before dashboard.js.");
   // Canonical consumer install and update page in the Chrome Web Store.
   // The extension's source is composed before it can be loaded unpacked, so the link is to the README's steps.
   const EXTENSION_INSTALL_URL = "https://chromewebstore.google.com/detail/citizen-data-downloader/ehklbfcpnadaeodflibpihhgimmmhjpd";
@@ -202,6 +204,9 @@
     mediaZipInput: byId("mediaZipInput"),
     mediaZipLoadedState: byId("mediaZipLoadedState"),
     loadMediaZipButton: byId("loadMediaZipButton"),
+    downloadDash: byId("downloadDash"),
+    downloadDashButton: byId("downloadDashButton"),
+    downloadDashTip: byId("downloadDashTip"),
     mediaGalleryDialog: byId("mediaGalleryDialog"),
     mediaGalleryTitle: byId("mediaGalleryTitle"),
     mediaGalleryStatus: byId("mediaGalleryStatus"),
@@ -3933,7 +3938,44 @@
     }
   }
 
+  // Download Dash: the offline copy of this dashboard (scripts/offline-copy.js). A copy opened from disk cannot fetch
+  // the site's files, so it does not offer one.
+  async function downloadDash() {
+    if (refs.downloadDashButton.disabled) return;
+    refs.downloadDashButton.disabled = true;
+    try {
+      const listIntegrity = document.querySelector('script[src="scripts/offline-copy-files.js"]')?.integrity ?? "";
+      const pageVersion = document.querySelector('meta[name="citizendata-page-version"]')?.content ?? "";
+      globalThis.CitizenDataOfflineCopy.download(await globalThis.CitizenDataOfflineCopy.build({ listIntegrity, pageVersion }));
+    } catch (error) {
+      showDialog("DOWNLOAD DASH", "Offline copy not created", error?.message === "OFFLINE_COPY_SITE_CHANGED"
+        ? "The website was updated after this page was opened. Reload the page, then use Download Dash again."
+        : `The offline copy could not be created: ${error?.message ?? "Unknown error"}`);
+    } finally {
+      refs.downloadDashButton.disabled = false;
+    }
+  }
+
+  // The tooltip opens above the button; on a narrow screen it is moved sideways to stay 16 px inside the viewport.
+  function placeDashTip() {
+    const tip = refs.downloadDashTip;
+    tip.style.transform = "";
+    const box = tip.getBoundingClientRect();
+    const margin = 16;
+    const shift = box.left < margin ? margin - box.left : box.right > window.innerWidth - margin ? window.innerWidth - margin - box.right : 0;
+    if (shift) tip.style.transform = `translateX(${Math.round(shift)}px)`;
+  }
+
   function bindEvents() {
+    refs.downloadDash.hidden = location.protocol === "file:";
+    for (const type of ["pointerenter", "focusin"]) refs.downloadDash.addEventListener(type, placeDashTip);
+    refs.downloadDashButton.addEventListener("click", () => void downloadDash());
+    // Escape closes the tooltip wherever the keyboard focus is, as it can be shown by the pointer alone.
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && (refs.downloadDash.matches(":hover") || refs.downloadDash.contains(document.activeElement))) refs.downloadDash.classList.add("tip-dismissed");
+    });
+    refs.downloadDash.addEventListener("pointerleave", () => refs.downloadDash.classList.remove("tip-dismissed"));
+    refs.downloadDashButton.addEventListener("blur", () => refs.downloadDash.classList.remove("tip-dismissed"));
     refs.loadButton.addEventListener("click", () => refs.fileInput.click());
     refs.fileInput.addEventListener("change", () => loadJsonFile(refs.fileInput.files?.[0]).catch((error) => showDialog("LOAD JSON", "File rejected", error.message)).finally(() => { refs.fileInput.value = ""; }));
     refs.loadOrgButton.addEventListener("click", (event) => { event.stopPropagation(); refs.orgFileInput.click(); });

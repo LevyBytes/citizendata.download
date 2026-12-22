@@ -7,6 +7,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 export const context = await loadClassicScripts([
   path.join(root, "docs", "schema", "account-export.schema.js"),
   path.join(root, "docs", "scripts", "account-document.js"),
+  path.join(root, "docs", "scripts", "release-version.js"),
   path.join(root, "docs", "scripts", "organization-document.js")
 ], { URL, TextEncoder, TextDecoder, Uint8Array, ArrayBuffer, DataView, Blob, crypto: globalThis.crypto, structuredClone });
 export const Organizations = context.CitizenDataOrganizationDocument;

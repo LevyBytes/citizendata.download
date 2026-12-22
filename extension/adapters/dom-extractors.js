@@ -7,8 +7,6 @@
 })(globalThis, function createCitizenDataDomExtractors() {
   "use strict";
 
-  const EXTRACTOR_VERSION = "0.42.2";
-
   function requireDocument(value) {
     if (!value || typeof value.querySelectorAll !== "function" || typeof value.querySelector !== "function") throw new TypeError("A parsed HTML Document is required.");
     return value;
@@ -696,5 +694,5 @@
     return roots.some((node) => [...node.querySelectorAll(marker.label.selector)].some((label) => marker.label.text.test(label.textContent ?? "")));
   }
 
-  return Object.freeze({ EXTRACTOR_VERSION, PAGE_MARKERS, emptyHangarShown, pageRecognized, extractBuybackDetail, extractBuybacks, extractHangarLog, extractOrganizationMembers, extractOrganizationMemberships, extractPledges, extractProfile, extractReferralRows, extractSessionIdentity });
+  return Object.freeze({ PAGE_MARKERS, emptyHangarShown, pageRecognized, extractBuybackDetail, extractBuybacks, extractHangarLog, extractOrganizationMembers, extractOrganizationMemberships, extractPledges, extractProfile, extractReferralRows, extractSessionIdentity });
 });

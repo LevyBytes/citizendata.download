@@ -2,6 +2,7 @@ await import("../../docs/scripts/account-document.js");
 await import("../../docs/schema/account-export.schema.js");
 await import("../../extension/adapters/update-delta.js");
 await import("../../extension/adapters/removal-tracking.js");
+await import("../../extension/shared/release-version.js");
 await import("../../extension/adapters/document-assembler.js");
 
 export const Assembler = globalThis.CitizenDataDocumentAssembler;

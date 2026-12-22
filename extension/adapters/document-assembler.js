@@ -46,11 +46,18 @@
     };
   }
 
+  // The release number, read when a caller gives none: release-version.js, generated from manifests/chrome.json.
+  function releaseVersion() {
+    const version = globalThis.CITIZENDATA_RELEASE_VERSION;
+    if (typeof version !== "string" || !version) throw new Error("release-version.js must load before document-assembler.js is asked for its release number.");
+    return version;
+  }
+
   function skeleton({ account, exportedAt, generator }) {
     const sectionOutcomes = Object.fromEntries(REQUIRED_OUTCOMES.map(section => [section, notRun()]));
     return {
       schemaVersion: 1,
-      generator: { name: generator?.name ?? "CitizenData", version: generator?.version ?? "0.42.2" },
+      generator: { name: generator?.name ?? "CitizenData", version: generator?.version ?? releaseVersion() },
       exportedAt,
       account: {
         localAccountId: account.localAccountId,

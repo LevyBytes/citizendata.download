@@ -3,12 +3,15 @@ import { cp, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { repositoryRoot, scratch } from "./options-and-run-folders.mjs";
+import { removeIntegrity } from "../../../support/offline-dashboard-copy.mjs";
 
 // The dashboard under test is a copy of docs/ that differs in one thing: it does not space its image downloads.
 // That spacing is kept toward RSI's image host, and here every image comes from this machine. The policy the
 // dashboard states, and writes into the Images ZIP, is left as it is; only the wait is taken out.
 export const docsRoot = path.join(scratch, "docs");
 await cp(path.join(repositoryRoot, "docs"), docsRoot, { recursive: true });
+// As Download Dash gives it: from disk, a page cannot check integrity hashes.
+await removeIntegrity(docsRoot);
 {
   const policyPath = path.join(docsRoot, "scripts", "media-materializer.js");
   let source = await readFile(policyPath, "utf8");

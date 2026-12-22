@@ -9,6 +9,13 @@
 
   const encoder = new TextEncoder();
 
+  // The release number, read when a caller gives none: release-version.js, generated from manifests/chrome.json.
+  function releaseVersion() {
+    const version = root.CITIZENDATA_RELEASE_VERSION;
+    if (typeof version !== "string" || !version) throw new Error("release-version.js must load before media-package-builder.js is asked for its release number.");
+    return version;
+  }
+
   function requireApi(name, value) {
     if (!value) throw new Error(`${name} is unavailable.`);
     return value;
@@ -85,8 +92,8 @@
       packageVersion: 1,
       packageId: options.packageId ?? root.crypto.randomUUID(),
       generatedAt,
-      generator: { name: "CitizenData Offline Images", version: options.version ?? "0.42.2" },
-      dashboardVersion: options.version ?? "0.42.2",
+      generator: { name: "CitizenData Offline Images", version: options.version ?? releaseVersion() },
+      dashboardVersion: options.version ?? releaseVersion(),
       parserVersion: accountDocument.generator?.version ?? "unknown",
       imageUrlNormalizationVersion: 1,
       account: { localAccountId: accountDocument.account.localAccountId, handle: accountDocument.account.handle ?? null },

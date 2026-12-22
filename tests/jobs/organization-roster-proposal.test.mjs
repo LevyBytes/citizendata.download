@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { RELEASE } from "../support/release-version.mjs";
 
 await import("../../extension/shared/request-pacing-settings.js");
 await import("../../extension/jobs/plan-validation.js");
+await import("../../extension/shared/release-version.js");
 await import("../../extension/adapters/catalog.js");
 await import("../../extension/adapters/live-runtime.js");
 await import("../../extension/adapters/registry.js");
@@ -19,7 +21,7 @@ test("organization roster proposal derives all request authority from a bounded 
   assert.deepEqual(result.value.plan.maximumRecordsBySection, { "organizations.members.TEST": 50000, "organizations.members.MMHC": 50000 });
   assert.equal(result.value.plan.minimumInterRequestDelayMs, 10000);
   assert.equal(result.value.route, "/api/orgs/getOrgMembers");
-  assert.deepEqual(result.value.parserVersions, { "organizations.members.TEST": "0.42.2", "organizations.members.MMHC": "0.42.2" });
+  assert.deepEqual(result.value.parserVersions, { "organizations.members.TEST": RELEASE, "organizations.members.MMHC": RELEASE });
 });
 
 test("organization roster proposal rejects caller route, cap, selector, and malformed SID authority", () => {

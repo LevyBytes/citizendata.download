@@ -1,6 +1,7 @@
 "use strict";
 
 importScripts(
+  "shared/release-version.js",
   "shared/protocol.js",
   "schema/account-export.schema.js",
   "shared/account-document.js",

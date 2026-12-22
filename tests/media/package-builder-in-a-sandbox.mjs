@@ -10,7 +10,7 @@ export const offlineSchema = JSON.parse(await readFile(path.join(root, "schema/o
 export async function load() {
   const context = vm.createContext({ console, URL, TextEncoder, TextDecoder, Uint8Array, ArrayBuffer, DataView, Blob, crypto: globalThis.crypto, module: { exports: {} } });
   context.globalThis = context;
-  for (const name of ["shared/account-document.js", "docs/scripts/file-timestamp.js", "docs/scripts/zip-store.js", "docs/scripts/media-package-builder.js"]) {
+  for (const name of ["docs/scripts/release-version.js", "shared/account-document.js", "docs/scripts/file-timestamp.js", "docs/scripts/zip-store.js", "docs/scripts/media-package-builder.js"]) {
     vm.runInContext(await readFile(path.join(root, name), "utf8"), context, { filename: name });
   }
   return context;

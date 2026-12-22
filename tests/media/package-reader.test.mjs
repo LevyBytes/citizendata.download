@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { loadClassicScripts } from "../extension/load-classic-script.mjs";
 import { baseAccountDocument } from "../fixtures/account-document.mjs";
+import { RELEASE } from "../support/release-version.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const context = await loadClassicScripts([
@@ -16,6 +17,7 @@ const context = await loadClassicScripts([
   path.join(root, "docs", "scripts", "safe-json.js"),
   path.join(root, "docs", "scripts", "media-file-names.js"),
   path.join(root, "docs", "scripts", "media-materializer.js"),
+  path.join(root, "docs", "scripts", "release-version.js"),
   path.join(root, "docs", "scripts", "media-package-builder.js"),
   path.join(root, "docs", "scripts", "media-package-reader.js")
 ], { URL, TextEncoder, TextDecoder, Uint8Array, ArrayBuffer, DataView, Blob, crypto: globalThis.crypto, structuredClone, setTimeout });
@@ -50,7 +52,7 @@ test("stored image ZIP validates lazily and supplies only the plan delta", async
   const realmPolicy = vm.runInContext("JSON.parse(policySource)", context);
   const result = await context.CitizenDataMediaPackage.buildArchive({
     accountDocument: account, materialized: realmMaterialized, policy: realmPolicy, generatedAt: "2026-11-18T00:00:00.000Z", startedAt: "2026-11-18T00:00:00.000Z",
-    endedAt: "2026-11-18T00:00:00.000Z", version: "0.42.2"
+    endedAt: "2026-11-18T00:00:00.000Z", version: RELEASE
   });
   const loaded = await context.CitizenDataMediaPackageReader.open(new Blob([result.archive]));
   assert.deepEqual([...new Uint8Array(await (await loaded.fileBlob(relativePath, "image/png")).arrayBuffer())], [1, 2, 3, 4]);

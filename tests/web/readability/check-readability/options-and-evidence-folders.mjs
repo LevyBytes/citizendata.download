@@ -2,8 +2,8 @@ import { mkdir, mkdtemp, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { offlineDashboardCopy, repositoryDocs } from '../../../support/offline-dashboard-copy.mjs';
 
-const defaultSource = fileURLToPath(new URL('../../../../docs/index.html', import.meta.url));
 const defaultStates = fileURLToPath(new URL('../citizendata-states.json', import.meta.url));
 const samePath = (left, right) => process.platform === 'win32' ? left.toLowerCase() === right.toLowerCase() : left === right;
 const help = `Usage: node check-readability.mjs --out <evidence directory> [--source <local HTML or directory>] [--browser <Chrome executable>] [--states <local JSON plan>]
@@ -23,10 +23,13 @@ export let options, source, out, plan, executable;
 try {
   options = parseArgs({ options: { source: { type: 'string' }, out: { type: 'string' }, browser: { type: 'string' }, states: { type: 'string' } }, strict: true }).values;
   if (!options.out) throw new Error('--out is required');
-  source = options.source ? path.resolve(options.source) : defaultSource; out = path.resolve(options.out);
-  if ((await stat(source)).isDirectory()) source = path.join(source, 'index.html');
-  if (!(await stat(source)).isFile()) throw new Error('--source must resolve to a local HTML file');
-  const stateFile = options.states ? path.resolve(options.states) : samePath(source, defaultSource) ? defaultStates : null;
+  out = path.resolve(options.out);
+  let given = options.source ? path.resolve(options.source) : repositoryDocs;
+  if ((await stat(given)).isDirectory()) given = path.join(given, 'index.html');
+  if (!(await stat(given)).isFile()) throw new Error('--source must resolve to a local HTML file');
+  // The page is read from a copy without integrity attributes, as Download Dash gives it; the given file is not changed.
+  source = await offlineDashboardCopy('readability-dashboard', given);
+  const stateFile = options.states ? path.resolve(options.states) : samePath(given, path.join(repositoryDocs, 'index.html')) ? defaultStates : null;
   plan = stateFile ? JSON.parse(await readFile(stateFile, 'utf8')) : { states: [{ name: 'entry', actions: [] }], viewports: [{ width: 1440, height: 1000 }] };
   if (!Array.isArray(plan.states) || !plan.states.length || !Array.isArray(plan.viewports) || !plan.viewports.length) throw new Error('State plan needs nonempty states and viewports arrays');
   const defaultBrowser = process.platform === 'win32' && process.env.ProgramFiles ? path.join(process.env.ProgramFiles, 'Google', 'Chrome', 'Application', 'chrome.exe') : null;

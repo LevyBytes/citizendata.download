@@ -2,13 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { assembleCanonical, authorizationRecord, profile } from "./runner-fixture-authorization-profile-and-assembly.mjs";
 import { accountDocumentApi, assemblerApi, databaseApi, localAccountId, runnerApi } from "./runner-under-test.mjs";
+import { RELEASE } from "../support/release-version.mjs";
 
 test("update reuse retains current canonical section data without parser replacement", async () => {
   const clock = Date.parse("2026-11-18T20:00:00.000Z");
   const prior = await assemblerApi.assemble({
     account: { localAccountId, ueeCitizenRecord: 42, handle: "Citizen" },
     exportedAt: "2026-11-18T19:00:00.000Z",
-    generator: { name: "CitizenData", version: "0.42.2" },
+    generator: { name: "CitizenData", version: RELEASE },
     results: [profile("Original profile")],
     runs: []
   });

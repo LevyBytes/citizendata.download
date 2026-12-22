@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="citizendata-page-version" content="sha384-toyXiOyb4QMDmhAsn/b5qDjd4fslxPEWXHtsX7dUByYIBAxUIgJo1gwiyDt0pLR0">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; connect-src 'self' https://robertsspaceindustries.com https://media.robertsspaceindustries.com; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
@@ -111,8 +112,9 @@
   <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon-96.png">
   <link rel="icon" type="image/svg+xml" href="assets/citizendata.svg">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles/main.css">
-  <link rel="stylesheet" href="styles/notice.css">
+  <script src="scripts/integrity-recovery.js"></script>
+  <link rel="stylesheet" href="styles/main.css" integrity="sha384-HkAHZpQajQVBe1A52iC8sv+rzUjN8i1GFJhb9Ndi2EqGXNnNBkIvEoAamHcJ2f1Q">
+  <link rel="stylesheet" href="styles/notice.css" integrity="sha384-K6yNpbh6wP91rAny4FLuea8DeNSWssbfze+rWNmQsvPb/1IWlDjiE05qHfRtKmlw">
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Skip to account data</a>
@@ -292,7 +294,7 @@
                 <div><dt>Maximum package</dt><dd>512 MiB</dd></div>
               </dl>
               <p class="media-status" id="mediaStatus" role="status" aria-live="polite">Preparing image plan.</p>
-              <div class="inline-actions media-zip-actions"><input id="mediaZipInput" type="file" accept=".zip,application/zip" hidden><span class="media-zip-loaded-state" id="mediaZipLoadedState" hidden>Images Zip Loaded</span><button class="button button-quiet" id="loadMediaZipButton" type="button">Load Images ZIP</button></div>
+              <div class="inline-actions media-zip-actions"><input id="mediaZipInput" type="file" accept=".zip,application/zip" hidden><span class="media-zip-loaded-state" id="mediaZipLoadedState" hidden>Images Zip Loaded</span><button class="button button-quiet" id="loadMediaZipButton" type="button">Load Images ZIP</button><span class="dash-download" id="downloadDash"><button class="button button-quiet" id="downloadDashButton" type="button" aria-describedby="downloadDashTip">Download Dash</button><span class="dash-download-tip" id="downloadDashTip" role="tooltip">Downloads an offline compatible version of the website to view downloaded data offline.</span></span></div>
               <p class="media-build-note">Use <b>Build</b> in the header to start or return to an image download. Progress and controls appear in Build Status.</p>
             </section>
           </div>
@@ -416,40 +418,43 @@
   </dialog>
   <div class="toast" id="statusToast" role="status" aria-live="polite" hidden></div>
 
-  <script src="schema/account-export.schema.js"></script>
-  <script src="schema/offline-package.schema.js"></script>
-  <script src="scripts/safe-json.js"></script>
-  <script src="scripts/account-document.js"></script>
-  <script src="scripts/organization-document.js"></script>
-  <script src="scripts/file-timestamp.js"></script>
-  <script src="scripts/zip-store.js"></script>
-  <script src="scripts/request-pacing-settings.js"></script>
-  <script src="scripts/pace-controller.js"></script>
-  <script src="scripts/pace-history.js"></script>
-  <script src="scripts/media-policy.js"></script>
-  <script src="scripts/media-file-names.js"></script>
-  <script src="scripts/media-materializer.js"></script>
-  <script src="scripts/media-package-builder.js"></script>
-  <script src="scripts/media-package-reader.js"></script>
-  <script src="scripts/extension-media.js"></script>
-  <script src="scripts/canonical-download.js"></script>
-  <script src="scripts/dashboard-model.js"></script>
-  <script src="scripts/subscription-summary.js"></script>
-  <script src="scripts/offline-media.js"></script>
-  <script src="scripts/demo-profile-avatars.js"></script>
-  <script src="scripts/demo-media.js"></script>
-  <script src="scripts/badge-catalog.js"></script>
-  <script src="scripts/badge-wiki-pages.js"></script>
-  <script src="scripts/unlockable-badge-catalog.js"></script>
-  <script src="scripts/demo-data.js"></script>
-  <script src="scripts/hangar-link-ships.js"></script>
-  <script src="scripts/compatibility-exports.js"></script>
-  <script src="scripts/hangar-link-import.js"></script>
-  <script src="scripts/account-exports.js"></script>
-  <script src="scripts/export-controls.js"></script>
-  <script src="scripts/account-sessions.js"></script>
-  <script src="scripts/dashboard.js"></script>
-  <script src="scripts/hero-motion.js"></script>
-  <script src="scripts/notice.js"></script>
+  <script src="schema/account-export.schema.js" integrity="sha384-GwpFKR5OnQ/svc6iZpn6K8bFQUwLaO4/H102ZoKJv8Zffd7sBcFXvefnu350SvBe"></script>
+  <script src="schema/offline-package.schema.js" integrity="sha384-RCHx4GZJJaqrODVB4SPbp7fqFYEzHr6Rm1hk28QxnBERuXORCeyDFcIpBLX0KX1g"></script>
+  <script src="scripts/safe-json.js" integrity="sha384-TuOkZd9EE9yUbJ7MMhseqkNTpfRe4FgfDssnJNiT46uNrHRxheDd94DHeXXETIEN"></script>
+  <script src="scripts/account-document.js" integrity="sha384-sGkOo0KTTG1zNDQzB5/6rt0b+jnNQ2MzAxZAkdIki3+AS5zvkfWy2MPgoqrJcg8j"></script>
+  <script src="scripts/release-version.js" integrity="sha384-VIKV1v4dtlCQJqPumM2BDn5Wey4p0zqNAJR9q2oQeIXEbJbk1o2PYLhBU+4uqMv1"></script>
+  <script src="scripts/organization-document.js" integrity="sha384-EzCd8b7b5eu6I3no02HdGY8l4IWv+TMXaby9D36PmcfebdIfp9HlXtyaKPRKgAy5"></script>
+  <script src="scripts/file-timestamp.js" integrity="sha384-FYUItODs0MLDfCvbLZkmx9YtsDdCd4nwqes5iYoSvWQHFakat+kyfmlHAo3XUO3x"></script>
+  <script src="scripts/zip-store.js" integrity="sha384-0jr7UU13+2/aDpsI3LeVrOgNsjGJfz94nCFroiENFJYZTjN0jjExxJkTf3Ugh9QC"></script>
+  <script src="scripts/request-pacing-settings.js" integrity="sha384-uA4pwU6+/AGCw+eGi0Rrwsf2U5x4WeclVom39fTuDovQLkEb9Fgwmotatxe0tzTM"></script>
+  <script src="scripts/pace-controller.js" integrity="sha384-+6lpqAg2F5B3lPHRE336We9TsvtprNFAbW2GajMEdq5FeJ7h+w4iuL4Wqpoj9WFB"></script>
+  <script src="scripts/pace-history.js" integrity="sha384-jZ3e3RqX8ntsvUm1EH2TlIKTCZta2MkS92WT7LxNcJMZhXfVo2Ga/9b4DdJgNdXy"></script>
+  <script src="scripts/media-policy.js" integrity="sha384-2bqfUmHviYPJk5r7TXULAvAEipgi3Xuj0KCPg1Vjqoy3ZnDdm6yyaHpSUnvV6ixL"></script>
+  <script src="scripts/media-file-names.js" integrity="sha384-boBW5lI80PO57yE6VXozRHMyi65JuO+Vve4l2v2PcHc02o3X2gXQKZLU2RMjf0A9"></script>
+  <script src="scripts/media-materializer.js" integrity="sha384-SU4/c5WZVmkztDAjXn3euYmTSsDBJlSIhxXq/aLG4pdgukOahkLlqncHKSc7BVxk"></script>
+  <script src="scripts/media-package-builder.js" integrity="sha384-94+W+9t09KJyGg0N+axAk05+brQM8APLbTVLVe0TXwuwZgPB21o2BgmaN/PMEmGM"></script>
+  <script src="scripts/media-package-reader.js" integrity="sha384-hWoqbD2IpmIterQEKiM2y/HGxxvODV8MV0JjPjN/kJfDybNWAGoW7gkxtzYQsfUO"></script>
+  <script src="scripts/extension-media.js" integrity="sha384-V7N7hQ30nF3ne0+/OZJ2b1u2F6zJnwIUet3EwvLqn1s2NkrPGwsSVAiGwXnlsZJc"></script>
+  <script src="scripts/canonical-download.js" integrity="sha384-vdxNgClRATl8ndohtqjYqf4NzaRcu0Fs1cR8IRMs31vV9tim9CoXmTMj7cFWYQ5y"></script>
+  <script src="scripts/offline-copy-files.js" integrity="sha384-LfR7Ro48aToxS53jSWUpBoV+TMLpHnuXcVfLzMB/HMCGpGTxcHgyaO6/qj3irYZd"></script>
+  <script src="scripts/offline-copy.js" integrity="sha384-LCopY2GWCETY/4PyVwXd175C3FA2kSHCpVgvHsuldtMT26+cu0inDCh2ozcbMO5u"></script>
+  <script src="scripts/dashboard-model.js" integrity="sha384-2sfTLcKkkbdYvrptzEvsWf4d7RW1NYwb372E5rhIt1AEUCqjoh+pUjuIS2vZ90sV"></script>
+  <script src="scripts/subscription-summary.js" integrity="sha384-2YTyPabVLPHyHlmVycgaYPAZi/Yv46R1aZ/YNCW+0sErjyJc7SaE2G/f3bC0lkBX"></script>
+  <script src="scripts/offline-media.js" integrity="sha384-53I7h8cLzFYdbIYmxB16MdTbUbjRaM5WIz66JumEs3x1HoSAIr8TaAUMqmsjX0/6"></script>
+  <script src="scripts/demo-profile-avatars.js" integrity="sha384-rtk/cWkHGs+KuUN+Cv9ESYhRRjiuoGcX73E0om5gsKqAoKmYqbTFtgZWKTdCAyqG"></script>
+  <script src="scripts/demo-media.js" integrity="sha384-y0IBc208Ropc0N0r3QLrqEY39ukT7AQYlXDhDIJiKu9AtONgkukZ4zTylF3nxeEm"></script>
+  <script src="scripts/badge-catalog.js" integrity="sha384-b4Cqo/3ybmGK27RqBeUGtOPfliFMmeECHHIEl5yc59etxIxlBGmScaG+I1fpPkTZ"></script>
+  <script src="scripts/badge-wiki-pages.js" integrity="sha384-EZemibq2idKHDwe+S5X4bkMgePd0QSb6tTXg4ms5298V2Mdn61ReFIO361wz+/Sx"></script>
+  <script src="scripts/unlockable-badge-catalog.js" integrity="sha384-V5/CXLXV6uFNK4WL1bm5cen31gHFNKsPRtXnShsnT+cmMBSQP694sdGF53bewKdp"></script>
+  <script src="scripts/demo-data.js" integrity="sha384-dgiAJ3HshPvPaPzH2WKmSJIFV7Rx8FdIc9YtkOFZv4fceotenxV28kk6QUPjBXAe"></script>
+  <script src="scripts/hangar-link-ships.js" integrity="sha384-RkYMachGuovuY60Yj/O4ucTQ+JPnhih+jvoOPO46ezZitqGoue/4+UyGw7VgWOm2"></script>
+  <script src="scripts/compatibility-exports.js" integrity="sha384-aT0V1ubZKAKQl5OupuSwTqNvhbf6mLO+IznPp3kdyBWLFEELeRbyqLXkBYHBHzOx"></script>
+  <script src="scripts/hangar-link-import.js" integrity="sha384-JFUwTpSpuGlQZO2cO6cDY1Wr4rMvOfL6HJm/3+GsIZBgm0o/h19+WcOFaXM4OHF1"></script>
+  <script src="scripts/account-exports.js" integrity="sha384-YbBiYC12OnCA4Uok7KfeGwKvPYAuqNDwcn64VEPcw4CFxujRvx7RU8NTe54t2d2e"></script>
+  <script src="scripts/export-controls.js" integrity="sha384-KlrpcqXF9Ei4nXNkfJWSmjZcuYZ42yvIvodxo7TPQNq96YeSxA54XUe+ITm1AC4w"></script>
+  <script src="scripts/account-sessions.js" integrity="sha384-DCrnDPV2oemNbnhotE3eRvXqfPjVMlRyszfHsqAHKeJm9hGOKNTwH+zcj70Y023e"></script>
+  <script src="scripts/dashboard.js" integrity="sha384-EHJjsWuciz7C8GmqcIvHF8dTC8dpdcH4AJ7QAaHXsePqd+2Tp8CvAccde0UQXBM9"></script>
+  <script src="scripts/hero-motion.js" integrity="sha384-8frAr3qgozSIyaqZLzRbYL7ETJKvaogmB4msr8rNzkmkSNfhvjAnH4xf3p137mON"></script>
+  <script src="scripts/notice.js" integrity="sha384-tQOOvP0vueKCxSCujT09G1eKXVLDW68e7HiZ0AdC5rV/9fVzE+3JsuVIdW8wCxZv"></script>
 </body>
 </html>

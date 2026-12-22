@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { offlineDashboardCopy } from '../../../support/offline-dashboard-copy.mjs';
 
 // Optional Playwright WebKit engine coverage, explicitly not branded Safari acceptance.
 // https://playwright.dev/docs/browsers#webkit
@@ -11,7 +11,7 @@ export let options, source, out;
 try {
   options = parseArgs({ options: { 'playwright-module': { type: 'string' }, browser: { type: 'string' }, out: { type: 'string' }, source: { type: 'string' } }, strict: true }).values;
   if (!options['playwright-module'] || !options.browser || !options.out) throw new Error('--playwright-module, --browser, and --out are required');
-  source = options.source ? path.resolve(options.source) : fileURLToPath(new URL('../../../../docs/', import.meta.url));
+  source = await offlineDashboardCopy('webkit-dashboard', options.source || undefined);
   out = path.resolve(options.out);
   if (!(await stat(path.resolve(options.browser))).isFile() || !(await stat(path.join(source, 'index.html'))).isFile()) throw new Error('Browser and docs/index.html must exist');
 } catch (error) { console.error(`${error.message}\n${help}`); process.exit(2); }

@@ -8,6 +8,7 @@ import test from "node:test";
 import vm from "node:vm";
 import { loadClassicScripts } from "../extension/load-classic-script.mjs";
 import { root } from "./repository-root.mjs";
+import { RELEASE } from "../support/release-version.mjs";
 
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const SOURCE_URL = "https://robertsspaceindustries.com/en/referral";
@@ -24,11 +25,12 @@ async function prospectsStep(raw, rawAnomalies) {
   const context = await loadClassicScripts([
     path.join(root, "extension", "shared", "account-document.js"),
     path.join(root, "extension", "adapters", "normalization.js"),
+    path.join(root, "extension", "shared", "release-version.js"),
     path.join(root, "extension", "adapters", "pure-parsers.js")
   ], { crypto: globalThis.crypto, TextEncoder, Uint8Array, CitizenDataRsiApi: rsiApi });
   const build = (value) => vm.runInContext(`(${JSON.stringify(value)})`, context);
   vm.runInContext(liveRuntimeSource, context, { filename: "live-runtime.js" });
-  const adapter = context.CitizenDataLiveRuntime.createAdapter({ id: "referrals.current.prospects", parser: "parseReferrals", version: "0.42.2", parserOptions: { ladder: "current", kind: "prospects" } });
+  const adapter = context.CitizenDataLiveRuntime.createAdapter({ id: "referrals.current.prospects", parser: "parseReferrals", version: RELEASE, parserOptions: { ladder: "current", kind: "prospects" } });
   return adapter.collectStep({ accountId: "Citizen", runId: "run", cursor: null, maximumRecords: 100 });
 }
 

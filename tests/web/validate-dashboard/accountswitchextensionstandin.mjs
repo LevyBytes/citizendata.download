@@ -1,5 +1,6 @@
 import { extensionMessage } from "./assert-build-chooser-reload-and-inventory-state.mjs";
 import { evaluate } from "./chrome-process-and-devtools-commands.mjs";
+import { RELEASE } from "../../support/release-version.mjs";
 
 // The stand-in extension the Switch Account check talks to (account-switch-with-extension-check.mjs): the accounts it
 // lists, `asked` for the requests the page sent it, and `connect`, which answers as an extension that keeps accounts.
@@ -27,6 +28,6 @@ export const connect = (listed) => evaluate(`(async()=>{
       PROPOSE_BUILD:{ok:false,code:'SELECTED_ACCOUNT_MISMATCH',message:'The RSI account signed in now is not the account selected in the dashboard, so nothing was read.'}};
     send('RESPONSE',request.requestId,{status:window.__bridge.status,...(answers[request.type]??{ok:true})});
   });
-  send('BRIDGE_READY',crypto.randomUUID(),{extensionVersion:'0.42.2',capabilities:{buildJson:true,accountCollection:true,accounts:true}});
+  send('BRIDGE_READY',crypto.randomUUID(),{extensionVersion:'${RELEASE}',capabilities:{buildJson:true,accountCollection:true,accounts:true}});
   return true;
 })()`);
